@@ -34,3 +34,54 @@ body ul{
 	max-width: 80vw;
 	max-height: 80vh;
 }
+
+/* Springboro Schools / Springboro Robotics branding */
+.brand{
+	--brand-h: clamp(56px, 12vh, 140px);
+	position: absolute;
+	top: 1em;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	z-index: 1;
+}
+
+.brand-left{
+	left: 1.25em;
+}
+
+/* leave room for the options (gear) button in the corner */
+.brand-right{
+	right: 5.5em;
+}
+
+.brand-mark{
+	height: var(--brand-h);
+	width: auto;
+}
+
+/* same width as the panther logo above it (logo is 800 x 448) */
+.brand-wordmark{
+	width: calc(var(--brand-h) * 1.786);
+	height: auto;
+	margin-top: 0.4em;
+}
+
+/* the wordmark artwork is white, so darken it in light mode */
+body:not(.bg-dark) .brand-wordmark{
+	filter: brightness(0);
+}
+
+/* the Springboro Robotics logo has dark outlines, so lift it off the dark background */
+body.bg-dark .brand-right .brand-mark{
+	filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55));
+}
+
+#options{
+	z-index: 2;
+}
+
+#options_button_symbol{
+	font-size: 1.25em;
+	line-height: 1;
+}

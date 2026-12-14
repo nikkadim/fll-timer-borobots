@@ -1,2 +1,23 @@
-# fll-timer.com
-Web-based match timer for FIRST LEGO League
+# FLL Timer, Springboro Robotics edition
+
+Web-based match timer for FIRST LEGO League, branded with the Springboro Schools and
+Springboro Robotics (borobots.org) logos.
+
+Based on [fll-timer.com](https://github.com/johnholbrook/fll-timer.com) by John Holbrook.
+
+## What changed from the original
+
+- Springboro Schools logo (top left) and Springboro Robotics logo (top right), in `logos/`
+- All paths are relative, so the site works from a GitHub Pages project URL
+  (`https://<user>.github.io/<repo>/`), from any subfolder, or opened straight from disk
+- `CNAME` removed (it pointed at fll-timer.com)
+- The Font Awesome kit script was replaced with plain text symbols, so the page has no
+  outside dependencies and works without internet
+- New favicon
+- Timer accuracy fix and an optional halfway sound (upstream issues 3 and 6), kept on the
+  `upstream-fixes` branch without the branding so they can be offered back to the original
+
+## Running it
+
+Open `index.html` in a browser, or serve the folder with any static web server.
+To host it, push to GitHub and turn on Pages for the branch (Settings, Pages).

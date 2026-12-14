@@ -1,15 +1,22 @@
 <!DOCTYPE html>
 <html>
 	<head>
-		<title>FLL Timer | fll-timer.com</title>
-		<link rel="stylesheet" type="text/css" href="/bootstrap/bootstrap.min.css">
-		<link rel="stylesheet" type="text/css" href="/site.css">
-		<link rel="shortcut icon" href="/favicon.ico">
+		<title>FLL Timer | Springboro Robotics</title>
+		<link rel="stylesheet" type="text/css" href="bootstrap/bootstrap.min.css">
+		<link rel="stylesheet" type="text/css" href="site.css">
+		<link rel="shortcut icon" href="favicon.ico">
 		<script src="bootstrap/jquery-3.5.1-compressed.js"></script>
 		<script src="bootstrap/bootstrap.min.js"></script>
-		<script src="https://kit.fontawesome.com/cfc6f09f27.js" crossorigin="anonymous"></script>
 	</head>
 	<body>
+		<a class="brand brand-left" href="https://www.springboro.org" target="_blank" rel="noopener">
+			<img class="brand-mark" src="logos/springboro-schools-logo.png" alt="Springboro Schools">
+			<img class="brand-wordmark" src="logos/springboro-schools-wordmark.png" alt="">
+		</a>
+		<a class="brand brand-right" href="https://borobots.org" target="_blank" rel="noopener">
+			<img class="brand-mark" src="logos/borobots-logo.png" alt="Springboro Robotics">
+		</a>
+
 		<div class="timer_wrapper">
 			<div class="display mb-0" id="timer_display"></div>
 
@@ -30,7 +37,7 @@
 			<div class="card" id="optionsCard">
 				<div class="card-header" id="options_header">
 					<button class="btn btn-link btn-block px-1 py-0 m-0 text-right" type="button" data-toggle="collapse" data-target="#options_body" aria-expanded="false" aria-controls="options_body">
-						<i class="fas fa-cog" id="options_button_symbol"></i>
+						<span id="options_button_symbol" aria-label="Options">&#9881;&#xFE0E;</span>
 					</button>
 				</div>
 
@@ -169,15 +176,15 @@
 			</div>
 		</div>
 
-		<script src="/timer.js"></script>
+		<script src="timer.js"></script>
 
 		<br>
 
 		<small>(Space to start/pause, R to reset)</small>
 		<br>
 		<small>
-			<a href="/about.html">About</a> |
-			<a href="https://github.com/johnholbrook/fll-timer.com">GitHub</a>
+			<a href="about.html">About</a> |
+			Based on <a href="https://github.com/johnholbrook/fll-timer.com">fll-timer.com</a> by John Holbrook
 		</small>
 	</body>
 </html>

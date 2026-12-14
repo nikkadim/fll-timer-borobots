@@ -38,12 +38,12 @@ var brick_font_digits = [
 ];
 
 //Pre-load sounds
-var charge_sound = new Audio("/sounds/charge.mp3");
-var mk_sound = new Audio("/sounds/mario_kart.mp3");
-var laser_sound = new Audio("/sounds/laser.mp3");
-var church_bell_sound = new Audio("/sounds/church_bell.mp3");
-var buzzer_sound = new Audio("/sounds/buzzer.mp3");
-var ding_sound = new Audio("/sounds/four_ding.mp3");
+var charge_sound = new Audio("sounds/charge.mp3");
+var mk_sound = new Audio("sounds/mario_kart.mp3");
+var laser_sound = new Audio("sounds/laser.mp3");
+var church_bell_sound = new Audio("sounds/church_bell.mp3");
+var buzzer_sound = new Audio("sounds/buzzer.mp3");
+var ding_sound = new Audio("sounds/four_ding.mp3");
 
 /**************************************************************
 /
@@ -78,9 +78,9 @@ function textToImage(text) {
     let right = text.charAt(3);
 
     return `<svg class="brick-font" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1600 1200">
-      <image x="0px" y="0px" width="650px" height="1200px" href="/brick_digits/${left}-left.png"></image>
-      <image x="649px" y="0px" width="470px" height="1200px" href="/brick_digits/${mid}-mid.png"></image>
-      <image x="1118px" y="0px" width="480px" height="1200px" href="/brick_digits/${right}-right.png"></image>
+      <image x="0px" y="0px" width="650px" height="1200px" href="brick_digits/${left}-left.png"></image>
+      <image x="649px" y="0px" width="470px" height="1200px" href="brick_digits/${mid}-mid.png"></image>
+      <image x="1118px" y="0px" width="480px" height="1200px" href="brick_digits/${right}-right.png"></image>
 </svg>`;
   }
 }
@@ -88,7 +88,7 @@ function textToImage(text) {
 function preloadImages() {
   brick_font_digits.forEach((digit) => {
     let img = new Image();
-    img.src = `/brick_digits/${digit}`;
+    img.src = `brick_digits/${digit}`;
   });
 }
 
@@ -365,14 +365,12 @@ $("#options").on("show.bs.collapse", function () {
     "max-width": "90vw",
     right: "1em",
   });
-  $("#options_button_symbol").removeClass("fa-cog");
-  $("#options_button_symbol").addClass("fa-times");
+  $("#options_button_symbol").text("\u2715");
 });
 
 $("#options").on("hide.bs.collapse", function () {
   $("#optionsCard").animate({ width: options_collapsed_width, right: "1em" });
-  $("#options_button_symbol").removeClass("fa-times");
-  $("#options_button_symbol").addClass("fa-cog");
+  $("#options_button_symbol").text("\u2699\uFE0E");
 });
 
 function changeAppearance(newAppearance) {
