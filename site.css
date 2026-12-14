@@ -309,6 +309,82 @@ body[data-state="done"] .block-font{
 	--block-line: color-mix(in srgb, var(--stop) 45%, #000000);
 }
 
+/* ---- the ending: a chicken eats the zeros (moved by timer.js) ---- */
+.chicken{
+	position: absolute;
+	left: 0;
+	top: 0;
+	z-index: 3;
+	overflow: visible;
+	pointer-events: none;
+	visibility: hidden;
+}
+
+/* the lower beak swings open and shut around the point where it meets the head */
+.chicken-jaw{
+	transform-origin: 28px 66px;
+}
+
+.chicken-line{
+	fill: none;
+	stroke: #0a1730;
+	stroke-width: 3;
+	stroke-linecap: round;
+}
+
+.chicken.on{
+	visibility: visible;
+}
+
+.chicken-skin,
+.chicken-comb,
+.chicken-wattle,
+.chicken-beak,
+.chicken-eye-white{
+	stroke: #0a1730;
+	stroke-width: 3;
+	stroke-linejoin: round;
+}
+
+.chicken-skin,
+.chicken-fill{
+	fill: #fbfcff;
+}
+
+.chicken-comb,
+.chicken-wattle{
+	fill: #e5342f;
+}
+
+.chicken-beak{
+	fill: #ffb21c;
+}
+
+.chicken-jaw{
+	fill: #f08c00;
+}
+
+.chicken-eye-white,
+.chicken-glint{
+	fill: #ffffff;
+}
+
+.chicken-eye{
+	fill: #0a1730;
+}
+
+/* each character of the clock (class "ch") can be eaten: it shrinks toward the beak and vanishes */
+.ch{
+	transform-box: fill-box;
+	transform-origin: 85% 50%;
+	transition: opacity 0.12s, transform 0.12s;
+}
+
+.ch.eaten{
+	opacity: 0;
+	transform: scale(0.4);
+}
+
 .brick-font{
 	display: block;
 	height: min(52vh, 62vw);

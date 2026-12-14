@@ -14,6 +14,9 @@ var brick_font = false;
 var stud_font = false;
 var block_font = false;
 var preview_sound = null; // sound currently playing because it was picked in settings
+var reset_timer = null; // the automatic reset that follows the end of a match
+var ending_animations = []; // the chicken's movements, while it is on screen
+var ending_timers = []; // the moments at which it eats each character
 
 //only preload the digits we'll actually need
 var brick_font_digits = [
@@ -128,6 +131,8 @@ var progressBar = document.getElementById("progress");
 var settingsButton = document.getElementById("settings_button");
 var settingsPanel = document.getElementById("settings_panel");
 var customTimeInput = document.getElementById("custom-time-value");
+var chicken = document.getElementById("chicken");
+var chickenJaw = document.getElementById("chicken_jaw");
 
 /**************************************************************
 /
@@ -145,9 +150,9 @@ function textToImage(text) {
   let right = text.charAt(3);
 
   return `<svg class="brick-font" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1600 1200">
-      <image x="0px" y="0px" width="650px" height="1200px" href="brick_digits/${left}-left.png"></image>
-      <image x="649px" y="0px" width="470px" height="1200px" href="brick_digits/${mid}-mid.png"></image>
-      <image x="1118px" y="0px" width="480px" height="1200px" href="brick_digits/${right}-right.png"></image>
+      <image class="ch" x="0px" y="0px" width="650px" height="1200px" href="brick_digits/${left}-left.png"></image>
+      <image class="ch" x="649px" y="0px" width="470px" height="1200px" href="brick_digits/${mid}-mid.png"></image>
+      <image class="ch" x="1118px" y="0px" width="480px" height="1200px" href="brick_digits/${right}-right.png"></image>
 </svg>`;
 }
 
@@ -169,22 +174,31 @@ var STUD_DIGITS = {
 
 //draw the time as bricks on a studded baseplate (an SVG picture, 10 units per stud)
 function textToStuds(text) {
-  //lay the characters side by side with one empty column between them
-  let rows = ["", "", "", "", "", "", ""];
+  //lay the characters side by side with one empty column between them.
+  //Each character's bricks go in a group of their own (class "ch").
+  let plate = ""; //the bare studs of the baseplate, under everything
+  let chars = "";
+  let cols = 0;
   text.split("").forEach(function (ch, i) {
     let pattern = STUD_DIGITS[ch];
+    if (i > 0) cols += 1;
+    let bricks = "";
     for (let r = 0; r < 7; r++) {
-      rows[r] += (i > 0 ? "0" : "") + pattern[r];
+      for (let c = 0; c < pattern[r].length; c++) {
+        if (pattern[r].charAt(c) == "1") {
+          bricks += `<use href="#stud-on" x="${(cols + c) * 10}" y="${r * 10}"></use>`;
+        }
+      }
     }
+    chars += `<g class="ch">${bricks}</g>`;
+    cols += pattern[0].length;
   });
-  let cols = rows[0].length;
-  let cells = "";
   for (let r = 0; r < 7; r++) {
     for (let c = 0; c < cols; c++) {
-      let kind = rows[r].charAt(c) == "1" ? "stud-on" : "stud-off";
-      cells += `<use href="#${kind}" x="${c * 10}" y="${r * 10}"></use>`;
+      plate += `<use href="#stud-off" x="${c * 10}" y="${r * 10}"></use>`;
     }
   }
+  let cells = plate + chars;
   return `<svg class="stud-font" viewBox="-2 -2 ${cols * 10 + 4} 74">
       <defs>
         <g id="stud-on">
@@ -249,10 +263,11 @@ function textToBlocks(text) {
   let dx = 4.5; //how far the top and side faces lean to the right...
   let dy = -3.6; //...and upward, which is what gives the bricks their depth
   let gap = 12; //space between characters
-  let backs = ""; //top faces, side faces and studs
-  let fronts = ""; //front faces, drawn last because they are nearest to the viewer
+  let chars = ""; //one group per character (class "ch")
   let x0 = 0;
   text.split("").forEach(function (ch) {
+    let backs = ""; //top faces, side faces and studs
+    let fronts = ""; //front faces, drawn last because they are nearest to the viewer
     let grid = blockPattern(ch);
     let cols = grid[0].length;
     let has = (r, c) => r >= 0 && r < 7 && c >= 0 && c < cols && grid[r][c];
@@ -276,10 +291,11 @@ function textToBlocks(text) {
         fronts += `<rect class="b3-front" x="${x}" y="${y}" width="${size}" height="${size}"></rect>`;
       }
     }
+    chars += `<g class="ch">${backs}${fronts}</g>`;
     x0 += cols * size + gap;
   });
   let width = x0 - gap + dx;
-  return `<svg class="block-font" viewBox="-1.5 -7 ${width + 3} 78.5">${backs}${fronts}</svg>`;
+  return `<svg class="block-font" viewBox="-1.5 -7 ${width + 3} 78.5">${chars}</svg>`;
 }
 
 //one fixed-width cell per character, so the clock doesn't shift as numbers change
@@ -287,7 +303,7 @@ function textToCells(text) {
   return text
     .split("")
     .map((ch) =>
-      ch == ":" ? '<span class="c">:</span>' : `<span class="d">${ch}</span>`
+      ch == ":" ? '<span class="c ch">:</span>' : `<span class="d ch">${ch}</span>`
     )
     .join("");
 }
@@ -366,8 +382,9 @@ function timer() {
     setClockValue(0);
     setState("done");
     playSound(selectedSound("end"));
+    playEnding();
     //Wait 5 seconds, then reset
-    setTimeout(reset, 5000);
+    reset_timer = setTimeout(reset, 5000);
     return;
   }
 
@@ -451,11 +468,130 @@ function pause(at) {
 function reset() {
   pause();
   console.log("Resetting timer");
+  //a reset by hand must not be followed by the automatic one a few seconds later
+  clearTimeout(reset_timer);
+  stopEnding();
   count = RESET_VALUE;
   remaining_ms = RESET_VALUE * 1000;
   setClockValue(count);
   updateProgress();
   setState("idle");
+}
+
+/**************************************************************
+/
+/           ENDING ANIMATION
+/             When time is up, a chicken leans in from the right
+/             and eats the zeros, one character at a time, before
+/             the clock resets. It can be turned off in the
+/             settings, and it stays away when the device asks
+/             for reduced motion.
+/
+/*************************************************************/
+function endingEnabled() {
+  let choice = document.querySelector('input[name="ending"]:checked');
+  if (!choice || choice.value != "chicken") return false;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  return typeof chicken.animate == "function";
+}
+
+function playEnding() {
+  stopEnding();
+  if (!endingEnabled()) return;
+  let chars = Array.from(display.querySelectorAll(".ch"));
+  if (chars.length == 0) return;
+
+  //everything is measured from the top left corner of the area the clock sits in
+  let stage = chicken.parentElement.getBoundingClientRect();
+  let clock = display.getBoundingClientRect();
+  let size = Math.max(60, clock.height * 0.95); //the head is about as tall as the digits
+  chicken.style.width = size + "px";
+  chicken.style.height = size + "px";
+
+  //where the head must be for the tip of its beak (at 3, 58 in its 120 x 120 drawing)
+  //to poke into a character
+  let beak_x = (3 / 120) * size;
+  let beak_y = (58 / 120) * size;
+  let y = clock.top + clock.height / 2 - stage.top - beak_y;
+  let spots = chars
+    .map(function (el) {
+      let box = el.getBoundingClientRect();
+      return { el: el, x: box.right - box.width * 0.2 - stage.left - beak_x };
+    })
+    .reverse(); //eat from right to left
+  let off_screen = window.innerWidth - stage.left + size * 0.1;
+
+  //the plan, in milliseconds after time ran out
+  let hold = 1000; //leave the plain 0:00 alone for a moment first
+  let arrive = 500;
+  let per_char = 480;
+  let peck = 150; //into each character's slot, the moment the beak snaps shut
+  let gloat = 360;
+  let leave = 450;
+  let total = hold + arrive + spots.length * per_char + gloat + leave;
+
+  //two movements run side by side: the whole chicken slides, and its lower beak opens and shuts
+  let at = (x, dx, dy) => `translate(${x + (dx || 0)}px, ${y + (dy || 0)}px)`;
+  let jaw = (turn) => `rotate(${turn}deg)`;
+  let back = size * 0.13; //how far the head pulls back before it lunges
+  let moves = [
+    { offset: 0, transform: at(off_screen) },
+    { offset: hold / total, transform: at(off_screen), easing: "cubic-bezier(.2,.9,.3,1.1)" },
+  ];
+  let bites = [
+    { offset: 0, transform: jaw(0) },
+    { offset: (hold + arrive * 0.6) / total, transform: jaw(0) },
+  ];
+  spots.forEach(function (spot, i) {
+    let t = hold + arrive + i * per_char;
+    //lined up with the character, head pulled back, beak open
+    moves.push({ offset: t / total, transform: at(spot.x, back, -size * 0.03), easing: "ease-in" });
+    bites.push({ offset: t / total, transform: jaw(-26), easing: "ease-in" });
+    //lunge forward and snap the beak shut: this is the bite
+    moves.push({ offset: (t + peck) / total, transform: at(spot.x, 0, size * 0.03), easing: "ease-out" });
+    bites.push({ offset: (t + peck) / total, transform: jaw(0) });
+    //pull back again, then slide along to the next one
+    moves.push({ offset: (t + peck + 150) / total, transform: at(spot.x, back, -size * 0.03), easing: "ease-in-out" });
+    bites.push({ offset: (t + peck + 150) / total, transform: jaw(0), easing: "ease-in-out" });
+    ending_timers.push(
+      setTimeout(function () {
+        spot.el.classList.add("eaten");
+      }, t + peck)
+    );
+  });
+  //a pleased little nod and two clucks, then back out the way it came
+  let last_x = spots[spots.length - 1].x;
+  let t_done = hold + arrive + spots.length * per_char;
+  moves.push({ offset: t_done / total, transform: at(last_x, back), easing: "ease-in-out" });
+  moves.push({ offset: (t_done + gloat * 0.5) / total, transform: at(last_x, back, -size * 0.05), easing: "ease-in-out" });
+  moves.push({ offset: (t_done + gloat) / total, transform: at(last_x, back), easing: "ease-in" });
+  moves.push({ offset: 1, transform: at(off_screen) });
+  bites.push({ offset: t_done / total, transform: jaw(0) });
+  bites.push({ offset: (t_done + gloat * 0.25) / total, transform: jaw(-18) });
+  bites.push({ offset: (t_done + gloat * 0.5) / total, transform: jaw(0) });
+  bites.push({ offset: (t_done + gloat * 0.75) / total, transform: jaw(-18) });
+  bites.push({ offset: (t_done + gloat) / total, transform: jaw(0) });
+  bites.push({ offset: 1, transform: jaw(0) });
+
+  chicken.classList.add("on");
+  let slide = chicken.animate(moves, { duration: total, fill: "forwards" });
+  let chew = chickenJaw.animate(bites, { duration: total, fill: "forwards" });
+  slide.onfinish = function () {
+    chicken.classList.remove("on");
+  };
+  ending_animations = [slide, chew];
+}
+
+//put the chicken away at once (used when the clock resets, by itself or by hand)
+function stopEnding() {
+  ending_timers.forEach(clearTimeout);
+  ending_timers = [];
+  ending_animations.forEach(function (animation) {
+    animation.onfinish = null;
+    animation.cancel();
+  });
+  ending_animations = [];
+  chicken.classList.remove("on");
 }
 
 function toggle(at) {
@@ -630,6 +766,8 @@ settingsPanel.addEventListener("change", function (event) {
     changeFont(input.value);
   } else if (input.name == "appearance") {
     changeAppearance(input.value);
+  } else if (input.name == "ending") {
+    setPref("ending", input.value);
   }
 });
 
@@ -650,6 +788,11 @@ Object.keys(SOUND_DEFAULTS).forEach(function (moment) {
 if (!restoreChoice("font", getPref("font_choice"))) {
   restoreChoice("font", "default");
   setPref("font_choice", "default");
+}
+
+//ending choice from last time (if any), otherwise the chicken
+if (!restoreChoice("ending", getPref("ending"))) {
+  restoreChoice("ending", "chicken");
 }
 
 //appearance choice from last time (if any), otherwise dark

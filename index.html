@@ -33,6 +33,21 @@
 
 		<main class="stage">
 			<div class="clock" id="timer_display" role="timer" aria-live="off"></div>
+			<!-- The chicken that eats the zeros when time is up. Its neck runs far off to the right,
+			     so it always reaches the edge of the screen. timer.js moves it. -->
+			<svg class="chicken" id="chicken" viewBox="0 0 120 120" aria-hidden="true">
+				<path class="chicken-comb" d="M36 27a10 10 0 0 1 14-13a11 11 0 0 1 19-2a10 10 0 0 1 13 13z"/>
+				<path class="chicken-wattle" d="M30 70c-5 8-4 19 3 21c7-2 8-13 3-21z"/>
+				<circle class="chicken-skin" cx="58" cy="56" r="33"/>
+				<!-- the neck: a white band with a line along its top and bottom, joined to the head -->
+				<rect class="chicken-fill" x="70" y="45.5" width="3000" height="37"/>
+				<path class="chicken-line" d="M88 44H3070M75 84H3070"/>
+				<path class="chicken-beak" d="M28 47L3 58l25 6z"/>
+				<path class="chicken-beak chicken-jaw" id="chicken_jaw" d="M28 64l-17 1l17 8z"/>
+				<circle class="chicken-eye-white" cx="46" cy="45" r="8.5"/>
+				<circle class="chicken-eye" cx="43.5" cy="46" r="4"/>
+				<circle class="chicken-glint" cx="42" cy="44.3" r="1.4"/>
+			</svg>
 			<!-- The bar fills as the match runs, and a little robot drives along it. -->
 			<div class="progress" id="progress" aria-hidden="true">
 				<svg class="robot" viewBox="0 0 66 39.4">
@@ -126,6 +141,14 @@
 					<label><input type="radio" name="font" value="bricks" id="font-bricks"><span>Bricks</span></label>
 					<label><input type="radio" name="font" value="studs" id="font-studs"><span>Studs</span></label>
 					<label><input type="radio" name="font" value="blocks" id="font-blocks"><span>3D Blocks</span></label>
+				</div>
+			</div>
+
+			<div class="group">
+				<h2>Ending <small>what happens at 0:00</small></h2>
+				<div class="seg">
+					<label><input type="radio" name="ending" value="chicken" id="ending-chicken" checked><span>Chicken eats the zeros</span></label>
+					<label><input type="radio" name="ending" value="plain" id="ending-plain"><span>Plain</span></label>
 				</div>
 			</div>
 

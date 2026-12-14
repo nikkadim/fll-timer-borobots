@@ -25,6 +25,8 @@ Forked from the original FLL timer by [John Holbrook](https://github.com/johnhol
 - Settings live behind a small button in the bottom right corner. Picking a sound there plays
   it, and sound choices are remembered
 - A bar under the clock fills as the match runs, with a little robot driving along it
+- When time is up, a chicken leans in from the right and eats the zeros before the clock resets.
+  It can be switched off in the settings (Ending: Plain)
 - New favicon
 - Scales down to fit tablets and phones, and keeps working when the browser blocks saved
   settings or sound
