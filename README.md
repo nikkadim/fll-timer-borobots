@@ -3,8 +3,6 @@
 Web-based match timer for FIRST LEGO League, branded with the Springboro Schools and
 Springboro Robotics (borobots.org) logos.
 
-Forked from the FLL match timer by [John Holbrook](https://github.com/johnholbrook).
-
 ## What changed from the original
 
 - Springboro Schools logo (top left), this season's FIRST LEGO League theme logo (top center) and
@@ -12,8 +10,11 @@ Forked from the FLL match timer by [John Holbrook](https://github.com/johnholbro
 - All paths are relative, so the site works from a GitHub Pages project URL
   (`https://<user>.github.io/<repo>/`), from any subfolder, or opened straight from disk
 - The original `CNAME` was removed. Add your own `CNAME` file if you host this on a custom domain
-- The Font Awesome kit script was replaced with plain text symbols, so the page has no
-  outside dependencies and works without internet
+- Restyled without Bootstrap, jQuery or Font Awesome: the page has no outside dependencies and
+  works without internet
+- Settings live behind a small button in the bottom right corner. Picking a sound there plays
+  it, and sound choices are remembered
+- A bar under the clock shows how much of the match is left
 - New favicon
 - Scales down to fit tablets and phones, and keeps working when the browser blocks saved
   settings or sound
@@ -37,3 +38,8 @@ the alt text and link next to it in `index.html`. If the file is removed, the sp
 - `borobots-logo-original.png`: the logo as published on borobots.org (not used on the page)
 - `borobots-logo-on-dark.png`, `borobots-logo-on-light.png`: the same logo redrawn larger with
   stronger contrast, one for each page background
+
+## Fonts
+
+The clock uses Saira Semi Condensed and the interface uses Barlow Semi Condensed. Both are
+bundled in `fonts/` under the SIL Open Font License (license texts are next to them).

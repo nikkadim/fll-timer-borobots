@@ -1,9 +1,8 @@
 /**************************************************************
 /
-/           GOLBAL VARIABLES
+/           GLOBAL VARIABLES
 /
 /*************************************************************/
-// var RESET_VALUE = 15;
 var RESET_VALUE = 150;
 var count = RESET_VALUE; // whole seconds currently shown on the display
 var remaining_ms = RESET_VALUE * 1000; // exact time left on the clock
@@ -12,7 +11,7 @@ var TICK_MS = 100; // how often to check the clock while running
 var isRunning = false;
 var counter = null;
 var brick_font = false;
-var options_collapsed_width;
+var preview_sound = null; // sound currently playing because it was picked in settings
 
 //only preload the digits we'll actually need
 var brick_font_digits = [
@@ -37,13 +36,23 @@ var brick_font_digits = [
   "9-right.png",
 ];
 
-//Pre-load sounds
-var charge_sound = new Audio("sounds/charge.mp3");
-var mk_sound = new Audio("sounds/mario_kart.mp3");
-var laser_sound = new Audio("sounds/laser.mp3");
-var church_bell_sound = new Audio("sounds/church_bell.mp3");
-var buzzer_sound = new Audio("sounds/buzzer.mp3");
-var ding_sound = new Audio("sounds/four_ding.mp3");
+//Pre-load sounds. The keys match the "value" of the choices in the settings panel.
+var SOUNDS = {
+  charge: new Audio("sounds/charge.mp3"),
+  mario: new Audio("sounds/mario_kart.mp3"),
+  laser: new Audio("sounds/laser.mp3"),
+  bells: new Audio("sounds/church_bell.mp3"),
+  buzzer: new Audio("sounds/buzzer.mp3"),
+  ding: new Audio("sounds/four_ding.mp3"),
+};
+
+//the four moments a sound can play, and the choice used until the user picks another
+var SOUND_DEFAULTS = {
+  start: "charge",
+  halfway: "none",
+  warning: "laser",
+  end: "buzzer",
+};
 
 /**************************************************************
 /
@@ -71,10 +80,37 @@ function setPref(key, val) {
 }
 
 function playSound(sound) {
+  if (!sound) return;
   try {
     let result = sound.play();
     if (result && result.catch) result.catch(() => {});
   } catch (e) {}
+}
+
+function stopSound(sound) {
+  if (!sound) return;
+  try {
+    sound.pause();
+    sound.currentTime = 0;
+  } catch (e) {}
+}
+
+//the sound chosen for one of the four moments, or null for "None"
+function selectedSound(moment) {
+  let choice = document.querySelector(
+    'input[name="sound-' + moment + '"]:checked'
+  );
+  return choice && SOUNDS[choice.value] ? SOUNDS[choice.value] : null;
+}
+
+//play a sound once from the beginning because the user just picked it in settings
+function previewSound(sound) {
+  stopSound(preview_sound);
+  preview_sound = sound;
+  if (sound) {
+    stopSound(sound);
+    playSound(sound);
+  }
 }
 
 /**************************************************************
@@ -84,37 +120,41 @@ function playSound(sound) {
 /*************************************************************/
 var display = document.getElementById("timer_display");
 var startButtonText = document.querySelector("#start_pause");
+var progressFill = document.getElementById("progress_fill");
+var settingsButton = document.getElementById("settings_button");
+var settingsPanel = document.getElementById("settings_panel");
+var customTimeInput = document.getElementById("custom-time-value");
 
 /**************************************************************
 /
-/           INITIALIZE SOME ELEMENTS
+/           DISPLAY
 /
 /*************************************************************/
-//initialize the start button text
-startButtonText.innerHTML = "Start";
-//initialize the timer display
-setClockValue(RESET_VALUE);
-
 function setStartTime(val) {
   RESET_VALUE = val;
   reset();
 }
 
 function textToImage(text) {
-  if (text.charAt(1) != ":" || text.length != 4) {
-    // if (text.length != 3){
-    console.error("Format: x:yz");
-  } else {
-    let left = text.charAt(0);
-    let mid = text.charAt(2);
-    let right = text.charAt(3);
+  let left = text.charAt(0);
+  let mid = text.charAt(2);
+  let right = text.charAt(3);
 
-    return `<svg class="brick-font" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1600 1200">
+  return `<svg class="brick-font" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1600 1200">
       <image x="0px" y="0px" width="650px" height="1200px" href="brick_digits/${left}-left.png"></image>
       <image x="649px" y="0px" width="470px" height="1200px" href="brick_digits/${mid}-mid.png"></image>
       <image x="1118px" y="0px" width="480px" height="1200px" href="brick_digits/${right}-right.png"></image>
 </svg>`;
-  }
+}
+
+//one fixed-width cell per character, so the clock doesn't shift as numbers change
+function textToCells(text) {
+  return text
+    .split("")
+    .map((ch) =>
+      ch == ":" ? '<span class="c">:</span>' : `<span class="d">${ch}</span>`
+    )
+    .join("");
 }
 
 function preloadImages() {
@@ -127,7 +167,25 @@ function preloadImages() {
 //set the clock value (val in seconds)
 function setClockValue(val) {
   let formatted = secsToClock(val);
-  display.innerHTML = brick_font ? textToImage(formatted) : formatted;
+  //the brick digits only exist for times shaped like 2:30
+  let use_bricks = brick_font && /^\d:[0-5]\d$/.test(formatted);
+  display.innerHTML = use_bricks
+    ? textToImage(formatted)
+    : textToCells(formatted);
+  display.setAttribute("aria-label", formatted);
+}
+
+//the bar under the clock shows how much of the match is left
+function updateProgress() {
+  let total_ms = RESET_VALUE * 1000;
+  let fraction = total_ms > 0 ? remaining_ms / total_ms : 0;
+  progressFill.style.transform =
+    "scaleX(" + Math.max(0, Math.min(1, fraction)) + ")";
+}
+
+//"idle", "running", "paused" or "done": the page styles itself from this
+function setState(state) {
+  document.body.dataset.state = state;
 }
 
 /**************************************************************
@@ -143,13 +201,15 @@ function setClockValue(val) {
 function timer() {
   let prev_ms = remaining_ms;
   remaining_ms = Math.max(0, end_time - performance.now());
+  updateProgress();
 
   if (remaining_ms <= 0) {
     console.log("timer ended");
     pause();
     count = 0;
     setClockValue(0);
-    playEndSound();
+    setState("done");
+    playSound(selectedSound("end"));
     //Wait 5 seconds, then reset
     setTimeout(reset, 5000);
     return;
@@ -166,33 +226,37 @@ function timer() {
   let halfway_ms = RESET_VALUE * 500;
   let passed_halfway = prev_ms > halfway_ms && remaining_ms <= halfway_ms;
   let passed_30_secs = prev_ms > 30000 && remaining_ms <= 30000;
-  if (passed_halfway && halfwaySoundSelected()) {
+  if (passed_halfway && selectedSound("halfway")) {
     //if halfway and 30 seconds fall on the same moment (e.g. a 60 second
     //timer), only the halfway sound plays
-    playHalfwaySound();
+    playSound(selectedSound("halfway"));
   } else if (passed_30_secs) {
-    play30SecondWarning();
+    playSound(selectedSound("warning"));
   }
 }
 
 /**************************************************************
 /
 /           START, PAUSE, RESET, TOGGLE
-/            Control when to start, pause, and reset the 
+/            Control when to start, pause, and reset the
 /            timer.
 /
 /*************************************************************/
 function start() {
   console.log("Starting timer");
+  //a sound being tried out in settings shouldn't play over the match
+  stopSound(preview_sound);
+  preview_sound = null;
   //play the "start" sound effect, if applicable
   if (remaining_ms === RESET_VALUE * 1000) {
-    playStartSound();
+    playSound(selectedSound("start"));
   }
   if (!isRunning) {
     isRunning = true;
     end_time = performance.now() + remaining_ms;
     counter = setInterval(timer, TICK_MS);
     startButtonText.innerHTML = "Pause";
+    setState("running");
   }
 }
 
@@ -205,15 +269,17 @@ function pause() {
   clearInterval(counter);
   startButtonText.innerHTML = "Start";
   isRunning = false;
+  setState(remaining_ms === RESET_VALUE * 1000 ? "idle" : "paused");
 }
 
 function reset() {
-  // location.reload();
   pause();
   console.log("Resetting timer");
   count = RESET_VALUE;
   remaining_ms = RESET_VALUE * 1000;
   setClockValue(count);
+  updateProgress();
+  setState("idle");
 }
 
 function toggle() {
@@ -243,146 +309,85 @@ function secsToClock(time) {
 
 /**************************************************************
 /
-/           SOUND-PLAYING FUNCTIONS
-/             Play the currently-selected sound in each category.
+/           BUTTONS AND KEYS
 /
 /*************************************************************/
-function playStartSound() {
-  if (document.querySelector("#start-charge").classList.contains("active")) {
-    playSound(charge_sound);
-  } else if (
-    document.querySelector("#start-mario").classList.contains("active")
-  ) {
-    playSound(mk_sound);
-  }
-}
+document.getElementById("start_button").addEventListener("click", toggle);
+document.getElementById("reset_button").addEventListener("click", reset);
 
-function halfwaySoundSelected() {
-  return !document.querySelector("#halfway-none").classList.contains("active");
-}
-
-function playHalfwaySound() {
-  if (document.querySelector("#halfway-bells").classList.contains("active")) {
-    playSound(church_bell_sound);
-  } else if (
-    document.querySelector("#halfway-ding").classList.contains("active")
-  ) {
-    playSound(ding_sound);
+document.addEventListener("keydown", function (event) {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  let target = event.target;
+  if (event.key == "Escape") {
+    closeSettings();
+    return;
   }
-}
-
-function play30SecondWarning() {
-  if (document.querySelector("#warning-laser").classList.contains("active")) {
-    playSound(laser_sound);
-  } else if (
-    document.querySelector("#warning-bells").classList.contains("active")
-  ) {
-    playSound(church_bell_sound);
+  //typing in the custom time box, or moving through the settings, is not a timer command
+  if (target.closest && target.closest(".settings")) return;
+  if (event.key == " " || event.key == "Spacebar") {
+    //a focused button or link already reacts to the spacebar by itself
+    if (target.closest && target.closest("button, a")) return;
+    event.preventDefault();
+    if (!event.repeat) toggle();
+  } else if (event.key == "r" || event.key == "R") {
+    if (!event.repeat) reset();
   }
-}
-
-function playEndSound() {
-  if (document.querySelector("#end-buzzer").classList.contains("active")) {
-    playSound(buzzer_sound);
-  } else if (document.querySelector("#end-ding").classList.contains("active")) {
-    playSound(ding_sound);
-  }
-}
+});
 
 /**************************************************************
 /
-/           KEY LISTENER
-/             Listens for keypresses and performs the
-/             appropriate actions.
+/           SETTINGS PANEL
 /
 /*************************************************************/
-document.addEventListener("keypress", function (event) {
-  if (event.key == " " || event.key == "Spacebar") {
-    if (event.target == document.body) event.preventDefault();
-    if (!document.activeElement.className.includes("timer_button")) {
-      toggle();
-    }
-  } else if (event.key == "r") {
-    reset();
-  }
-});
+function openSettings() {
+  settingsPanel.hidden = false;
+  settingsButton.setAttribute("aria-expanded", "true");
+}
 
-// do some initialization on page load
-document.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => {
-    options_collapsed_width = $("#optionsCard").css("width");
-  }, 250);
-  $("#optionsCard").animate({ right: "1em" }, 0);
+function closeSettings() {
+  settingsPanel.hidden = true;
+  settingsButton.setAttribute("aria-expanded", "false");
+  stopSound(preview_sound);
+  preview_sound = null;
+}
 
-  // read font choice from local storage (if any)
-  document.querySelector("#font-default").checked = false;
-  document.querySelector("#font-ubuntu").checked = false;
-  document.querySelector("#font-7seg").checked = false;
-  document.querySelector("#font-bricks").checked = false;
-  switch (getPref("font_choice")) {
-    case "ubuntu-mono-bold":
-      document.querySelector("#font-ubuntu").checked = true;
-      break;
-    case "digital-7-mono":
-      document.querySelector("#font-7seg").checked = true;
-      break;
-    case "bricks":
-      document.querySelector("#font-bricks").checked = true;
-      break;
-    default:
-      document.querySelector("#font-default").checked = true;
-      setPref("font_choice", "default");
-  }
-  setFont();
-
-  // read appearance choice from local storage (if any)
-  document.querySelector("#appearance-light").checked = false;
-  document.querySelector("#appearance-dark").checked = false;
-  let appearance_pref = getPref("appearance");
-  if (appearance_pref == "light") {
-    document.querySelector("#appearance-light").checked = true;
-  } else if (appearance_pref == "dark") {
-    document.querySelector("#appearance-dark").checked = true;
+settingsButton.addEventListener("click", function () {
+  if (settingsPanel.hidden) {
+    openSettings();
   } else {
-    // if no choice in local storage, default to dark
-    document.querySelector("#appearance-dark").checked = true;
-    setPref("appearance", "dark");
+    closeSettings();
   }
-  setAppearance();
-
-  //set program to vex if specified
-  let params = new URLSearchParams(window.location.search);
-  if (params.get("program") == "vex") {
-    setStartTime(60);
-    console.log("Loaded in VEX mode");
-    setTimeout(() => {
-      document.querySelector("#program-fll").classList.remove("active");
-      document.querySelector("#program-vex").classList.add("active");
-    }, 500);
-  }
-
-  document.querySelector("#set-custom-time").onclick = () => {
-	setStartTime(Number(document.querySelector("#custom-time-value").value));
-  };
-
-  document.querySelector("#custom-time-value").onchange = () => {
-	setStartTime(Number(document.querySelector("#custom-time-value").value));
-  };
 });
+
+//a click anywhere outside the panel closes it
+document.addEventListener("click", function (event) {
+  if (settingsPanel.hidden) return;
+  if (event.target.closest(".settings, .settings-button")) return;
+  closeSettings();
+});
+
+//check the radio button for a saved choice, if that choice still exists
+function restoreChoice(name, value) {
+  let input = document.querySelector(
+    'input[name="' + name + '"][value="' + value + '"]'
+  );
+  if (input) input.checked = true;
+  return !!input;
+}
+
+function customTime() {
+  let secs = Math.round(Number(customTimeInput.value));
+  if (!isFinite(secs) || secs < 1) secs = 1;
+  if (secs > 5999) secs = 5999;
+  return secs;
+}
 
 function setFont() {
   let font_choice = getPref("font_choice");
-  if (font_choice == "default") {
-    brick_font = false;
-    document.querySelector("#timer_display").style.fontFamily = "";
-  } else if (font_choice == "bricks") {
-    //preload images only when the brick font is selected
-    preloadImages();
-    brick_font = true;
-  } else {
-    brick_font = false;
-    document.querySelector("#timer_display").style.fontFamily = font_choice;
-  }
+  brick_font = font_choice == "bricks";
+  //preload images only when the brick font is selected
+  if (brick_font) preloadImages();
+  display.dataset.font = font_choice;
   setClockValue(count);
 }
 
@@ -391,34 +396,80 @@ function changeFont(newFont) {
   setFont();
 }
 
-$("#options").on("show.bs.collapse", function () {
-  $("#optionsCard").animate({
-    width: "35em",
-    "max-width": "90vw",
-    right: "1em",
-  });
-  $("#options_button_symbol").text("\u2715");
-});
-
-$("#options").on("hide.bs.collapse", function () {
-  $("#optionsCard").animate({ width: options_collapsed_width, right: "1em" });
-  $("#options_button_symbol").text("\u2699\uFE0E");
-});
+function setAppearance() {
+  document.body.classList.toggle("light", getPref("appearance") == "light");
+}
 
 function changeAppearance(newAppearance) {
   setPref("appearance", newAppearance);
   setAppearance();
 }
 
-function setAppearance() {
-  // let darkMode = mode == 'dark';
-  // let color = mode == 'dark' ? 'dark' : 'light';
-  let darkMode = getPref("appearance") == "dark";
-  document.querySelector("body").classList.toggle("bg-dark", darkMode);
-  document.querySelector("body").classList.toggle("text-light", darkMode);
-  document.querySelectorAll(".card").forEach((card) => {
-    card.classList.toggle("bg-dark", darkMode);
-    card.classList.toggle("border-secondary", darkMode);
-    // card.classList.toggle("text-light",)
-  });
+//clicking into the custom time box picks the Custom program
+customTimeInput.addEventListener("focus", function () {
+  let custom = document.getElementById("program-custom");
+  if (!custom.checked) {
+    custom.checked = true;
+    setStartTime(customTime());
+  }
+});
+
+settingsPanel.addEventListener("change", function (event) {
+  let input = event.target;
+  if (input.name == "program") {
+    setStartTime(input.value == "custom" ? customTime() : Number(input.value));
+  } else if (input.id == "custom-time-value") {
+    document.getElementById("program-custom").checked = true;
+    setStartTime(customTime());
+  } else if (input.name && input.name.indexOf("sound-") == 0) {
+    //remember the choice, and play it so the user hears what they picked
+    setPref(input.name, input.value);
+    previewSound(SOUNDS[input.value] || null);
+  } else if (input.name == "font") {
+    changeFont(input.value);
+  } else if (input.name == "appearance") {
+    changeAppearance(input.value);
+  }
+});
+
+/**************************************************************
+/
+/           INITIALIZE
+/
+/*************************************************************/
+//sound choices: use the saved one, otherwise the default
+Object.keys(SOUND_DEFAULTS).forEach(function (moment) {
+  let name = "sound-" + moment;
+  if (!restoreChoice(name, getPref(name))) {
+    restoreChoice(name, SOUND_DEFAULTS[moment]);
+  }
+});
+
+//font choice from last time (if any)
+if (!restoreChoice("font", getPref("font_choice"))) {
+  restoreChoice("font", "default");
+  setPref("font_choice", "default");
 }
+
+//appearance choice from last time (if any), otherwise dark
+if (!restoreChoice("appearance", getPref("appearance"))) {
+  restoreChoice("appearance", "dark");
+  setPref("appearance", "dark");
+}
+setAppearance();
+
+//set program to vex if specified in the address (?program=vex)
+if (new URLSearchParams(window.location.search).get("program") == "vex") {
+  restoreChoice("program", "60");
+  RESET_VALUE = 60;
+  console.log("Loaded in VEX mode");
+} else {
+  restoreChoice("program", "150");
+}
+
+//show the starting time
+count = RESET_VALUE;
+remaining_ms = RESET_VALUE * 1000;
+setFont();
+updateProgress();
+setState("idle");

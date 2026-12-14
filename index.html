@@ -1,201 +1,125 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 	<head>
-		<title>FLL Timer | Springboro Robotics</title>
+		<meta charset="utf-8">
+		<title>Springboro Robotics FLL Timer</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<link rel="stylesheet" type="text/css" href="bootstrap/bootstrap.min.css">
 		<link rel="stylesheet" type="text/css" href="site.css">
 		<link rel="shortcut icon" href="favicon.ico">
-		<script src="bootstrap/jquery-3.5.1-compressed.js"></script>
-		<script src="bootstrap/bootstrap.min.js"></script>
 	</head>
-	<body>
+	<body class="timer" data-state="idle">
 		<!--
 			Logos across the top: Springboro Schools (left), this season's FIRST LEGO League
 			theme (center), Springboro Robotics (right).
 			New season: replace logos/season-logo.png and update the alt text and link below.
 			If that file is missing, the center space is simply left empty.
 		-->
-		<a class="brand brand-left" href="https://www.springboro.org" target="_blank" rel="noopener">
-			<img class="brand-mark" src="logos/springboro-schools-logo.png" alt="Springboro Schools">
-			<img class="brand-wordmark" src="logos/springboro-schools-wordmark.png" alt="">
-		</a>
-		<a class="brand brand-season" href="https://www.firstinspires.org/programs/fll/" target="_blank" rel="noopener">
-			<img class="brand-mark" src="logos/season-logo.png" alt="BIOGLOW, the 2026-2027 FIRST LEGO League season" onerror="this.parentElement.style.display='none'">
-		</a>
-		<a class="brand brand-right" href="https://borobots.org" target="_blank" rel="noopener">
-			<img class="brand-mark on-dark" src="logos/borobots-logo-on-dark.png" alt="Springboro Robotics">
-			<img class="brand-mark on-light" src="logos/borobots-logo-on-light.png" alt="Springboro Robotics">
-		</a>
+		<header class="logos">
+			<a class="brand brand-left" href="https://www.springboro.org" target="_blank" rel="noopener">
+				<img class="brand-mark" src="logos/springboro-schools-logo.png" alt="Springboro Schools">
+				<img class="brand-wordmark" src="logos/springboro-schools-wordmark.png" alt="">
+			</a>
+			<a class="brand brand-season" href="https://www.firstinspires.org/programs/fll/" target="_blank" rel="noopener">
+				<img class="brand-mark" src="logos/season-logo.png" alt="BIOGLOW, the 2026-2027 FIRST LEGO League season" onerror="this.parentElement.style.visibility='hidden'">
+			</a>
+			<a class="brand brand-right" href="https://borobots.org" target="_blank" rel="noopener">
+				<img class="brand-mark on-dark" src="logos/borobots-logo-on-dark.png" alt="Springboro Robotics">
+				<img class="brand-mark on-light" src="logos/borobots-logo-on-light.png" alt="Springboro Robotics">
+			</a>
+		</header>
 
-		<div class="timer_wrapper">
-			<div class="display mb-0" id="timer_display"></div>
+		<main class="stage">
+			<div class="clock" id="timer_display" role="timer" aria-live="off"></div>
+			<div class="progress" aria-hidden="true"><i id="progress_fill"></i></div>
+		</main>
 
-			<button class="btn btn-success timer_button mt-0 mr-4" onclick="toggle()">
-				<div class="button_title mb-0" id="start_pause">Start</div>
-				<!-- <div class="button_hint">(Spacebar)</div> -->
+		<div class="controls">
+			<button class="btn btn-go timer_button" id="start_button" type="button">
+				<svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+				<svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+				<span id="start_pause">Start</span>
 			</button>
-			<button class="btn btn-danger timer_button mt-0" onclick="reset()">
-				<div class="button_title">Reset</div>
-				<!-- <div class="button_hint">(R)</div> -->
+			<button class="btn btn-reset timer_button" id="reset_button" type="button">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+				<span>Reset</span>
 			</button>
-
 		</div>
 
-		<br/>
+		<footer class="bar">
+			<div class="hints"><kbd>Space</kbd> start / pause <span class="sep">&middot;</span> <kbd>R</kbd> reset</div>
+			<div class="bar-right">
+				<a href="about.html">About</a>
+				<button class="settings-button" id="settings_button" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings_panel">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+				</button>
+			</div>
+		</footer>
 
-		<div class="accordion" id="options">
-			<div class="card" id="optionsCard">
-				<div class="card-header" id="options_header">
-					<button class="btn btn-link btn-block px-1 py-0 m-0 text-right" type="button" data-toggle="collapse" data-target="#options_body" aria-expanded="false" aria-controls="options_body">
-						<span id="options_button_symbol" aria-label="Options">&#9881;&#xFE0E;</span>
-					</button>
+		<section class="settings" id="settings_panel" aria-label="Settings" hidden>
+			<div class="group">
+				<h2>Program</h2>
+				<div class="seg">
+					<label><input type="radio" name="program" value="150" id="program-fll" checked><span>FLL 2:30</span></label>
+					<label><input type="radio" name="program" value="60" id="program-vex"><span>VEX Skills 1:00</span></label>
+					<label><input type="radio" name="program" value="custom" id="program-custom"><span>Custom <input type="number" id="custom-time-value" value="105" min="1" max="5999" aria-label="Custom time in seconds"> s</span></label>
 				</div>
+			</div>
 
-				<div id="options_body" class="collapse p-2" aria-labelledby="options_header" data-parent="#options">
-
-					<div class="card mb-2">
-						<div class="card-header">Program</div>
-						<div class="card-body">
-							<div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-								<label class="btn btn-secondary active" id="program-fll">
-									<input type="radio" name="options" onclick="setStartTime(150)" checked> FLL
-								</label>
-								<label class="btn btn-secondary" id="program-vex">
-									<input type="radio" name="options" onclick="setStartTime(60)"> VRC/VIQC Skills
-								</label>
-								<label id="program-custom" class="btn btn-secondary">
-									<input type="radio" name="options" id="set-custom-time">
-									Custom:&nbsp;
-									<input type="number" value="105" style="width: 4em" id="custom-time-value">
-									s
-								</label>
-							</div>
-						</div>
+			<div class="group">
+				<h2>Sounds <small>pick one to hear it</small></h2>
+				<div class="row">
+					<span class="row-label">Start</span>
+					<div class="seg">
+						<label><input type="radio" name="sound-start" value="none" id="start-none"><span>None</span></label>
+						<label><input type="radio" name="sound-start" value="charge" id="start-charge" checked><span>Charge!</span></label>
+						<label><input type="radio" name="sound-start" value="mario" id="start-mario"><span>Mario Kart</span></label>
 					</div>
-
-					<div class="card mb-2">
-						<div class="card-header">Sounds</div>
-						<div class="card-body">
-							<div class="conatiner">
-								<div class="row mb-2">
-									<div class="col col-3">Start:</div>
-									<div class="col col-9">
-										<div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-											<label class="btn btn-secondary" id="start-none">
-												<input type="radio" name="options"> None
-											</label>
-											<label class="btn btn-secondary" id="start-charge">
-												<input type="radio" name="options" checked> Charge!
-											</label>
-											<label class="btn btn-secondary" id="start-mario">
-												<input type="radio" name="options"> Mario Kart
-											</label>
-										</div>
-									</div>
-								</div>
-
-								<div class="row mb-2">
-									<div class="col col-3">Halfway:</div>
-									<div class="col col-9">
-										<div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-											<label class="btn btn-secondary active" id="halfway-none">
-												<input type="radio" name="halfway" checked> None
-											</label>
-											<label class="btn btn-secondary" id="halfway-bells">
-												<input type="radio" name="halfway"> Bells
-											</label>
-											<label class="btn btn-secondary" id="halfway-ding">
-												<input type="radio" name="halfway"> Ding Ding
-											</label>
-										</div>
-									</div>
-								</div>
-
-								<div class="row mb-2">
-									<div class="col col-3">30 Sec:</div>
-									<div class="col col-9">
-										<div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-											<label class="btn btn-secondary" id="warning-none">
-												<input type="radio" name="options"> None
-											</label>
-											<label class="btn btn-secondary active" id="warning-laser">
-												<input type="radio" name="options" checked> Laser
-											</label>
-											<label class="btn btn-secondary" id="warning-bells">
-												<input type="radio" name="options"> Bells
-											</label>
-										</div>
-									</div>
-								</div>
-
-								<div class="row">
-									<div class="col col-3">End:</div>
-									<div class="col col-9">
-										<div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-											<label class="btn btn-secondary" id="end-none">
-												<input type="radio" name="options"> None
-											</label>
-											<label class="btn btn-secondary active" id="end-buzzer">
-												<input type="radio" name="options" checked> Buzzer
-											</label>
-											<label class="btn btn-secondary" id="end-ding">
-												<input type="radio" name="options"> Ding Ding
-											</label>
-										</div>
-									</div>
-								</div>
-							</div>
-
-						</div>
+				</div>
+				<div class="row">
+					<span class="row-label">Halfway</span>
+					<div class="seg">
+						<label><input type="radio" name="sound-halfway" value="none" id="halfway-none" checked><span>None</span></label>
+						<label><input type="radio" name="sound-halfway" value="bells" id="halfway-bells"><span>Bells</span></label>
+						<label><input type="radio" name="sound-halfway" value="ding" id="halfway-ding"><span>Ding Ding</span></label>
 					</div>
-
-					<div class="card mb-2">
-						<div class="card-header">Font</div>
-						<div class="card-body">
-							<div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-								<label class="btn btn-secondary">
-									<input type="radio" name="options" id="font-default" onclick="changeFont('default')"> Default
-								</label>
-								<label class="btn btn-secondary">
-									<input type="radio" name="options" id="font-bricks" onclick="changeFont('bricks')"> Bricks
-								</label>
-								<label class="btn btn-secondary">
-									<input type="radio" name="options" id="font-ubuntu" onclick="changeFont('ubuntu-mono-bold')"> Ubuntu
-								</label>
-								<label class="btn btn-secondary">
-									<input type="radio" name="options" id="font-7seg" onclick="changeFont('digital-7-mono')"> 7 Segment
-								</label>
-							</div>
-						</div>
+				</div>
+				<div class="row">
+					<span class="row-label">30 sec</span>
+					<div class="seg">
+						<label><input type="radio" name="sound-warning" value="none" id="warning-none"><span>None</span></label>
+						<label><input type="radio" name="sound-warning" value="laser" id="warning-laser" checked><span>Laser</span></label>
+						<label><input type="radio" name="sound-warning" value="bells" id="warning-bells"><span>Bells</span></label>
 					</div>
-
-					<div class="card">
-						<div class="card-header">Appearance</div>
-						<div class="card-body">
-							<div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
-								<label class="btn btn-secondary">
-									<input type="radio" name="appearance" id="appearance-light" onclick="changeAppearance('light')">Light
-								</label>
-								<label class="btn btn-secondary">
-									<input type="radio" name="appearance" id="appearance-dark" onclick="changeAppearance('dark')">Dark
-								</label>
-							</div>
-						</div>
+				</div>
+				<div class="row">
+					<span class="row-label">End</span>
+					<div class="seg">
+						<label><input type="radio" name="sound-end" value="none" id="end-none"><span>None</span></label>
+						<label><input type="radio" name="sound-end" value="buzzer" id="end-buzzer" checked><span>Buzzer</span></label>
+						<label><input type="radio" name="sound-end" value="ding" id="end-ding"><span>Ding Ding</span></label>
 					</div>
 				</div>
 			</div>
-		</div>
+
+			<div class="group">
+				<h2>Digits</h2>
+				<div class="seg">
+					<label><input type="radio" name="font" value="default" id="font-default" checked><span>Default</span></label>
+					<label><input type="radio" name="font" value="bricks" id="font-bricks"><span>Bricks</span></label>
+					<label><input type="radio" name="font" value="ubuntu-mono-bold" id="font-ubuntu"><span>Mono</span></label>
+					<label><input type="radio" name="font" value="digital-7-mono" id="font-7seg"><span>7 Segment</span></label>
+				</div>
+			</div>
+
+			<div class="group">
+				<h2>Appearance</h2>
+				<div class="seg">
+					<label><input type="radio" name="appearance" value="dark" id="appearance-dark" checked><span>Dark</span></label>
+					<label><input type="radio" name="appearance" value="light" id="appearance-light"><span>Light</span></label>
+				</div>
+			</div>
+		</section>
 
 		<script src="timer.js"></script>
-
-		<br>
-
-		<small>(Space to start/pause, R to reset)</small>
-		<br>
-		<small>
-			<a href="about.html">About</a> |
-			Based on the FLL timer by <a href="https://github.com/johnholbrook">John Holbrook</a>
-		</small>
 	</body>
 </html>
