@@ -46,6 +46,7 @@ var SOUNDS = {
   bells: new Audio("sounds/church_bell.mp3"),
   buzzer: new Audio("sounds/buzzer.mp3"),
   ding: new Audio("sounds/four_ding.mp3"),
+  gameover: new Audio("sounds/game_over.mp3"),
 };
 
 //the four moments a sound can play, and the choice used until the user picks another
