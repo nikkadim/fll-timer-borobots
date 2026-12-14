@@ -5,7 +5,10 @@
 /*************************************************************/
 // var RESET_VALUE = 15;
 var RESET_VALUE = 150;
-var count = RESET_VALUE;
+var count = RESET_VALUE; // whole seconds currently shown on the display
+var remaining_ms = RESET_VALUE * 1000; // exact time left on the clock
+var end_time = null; // performance.now() value at which the clock reaches zero
+var TICK_MS = 100; // how often to check the clock while running
 var isRunning = false;
 var counter = null;
 var brick_font = false;
@@ -98,16 +101,21 @@ function setClockValue(val) {
 /**************************************************************
 /
 /           MAIN TIMER FUNCTION
-/             Called once per second by setInterval() when
-/             the timer is running.
+/             Called several times per second by setInterval()
+/             when the timer is running. The time left is always
+/             worked out from the clock (performance.now()), not
+/             by counting calls, so late or skipped calls don't
+/             make the timer run long.
 /
 /*************************************************************/
 function timer() {
-  count = count - 1;
-  if (count <= 0) {
+  let prev_ms = remaining_ms;
+  remaining_ms = Math.max(0, end_time - performance.now());
+
+  if (remaining_ms <= 0) {
     console.log("timer ended");
     pause();
-    clearInterval(counter);
+    count = 0;
     setClockValue(0);
     playEndSound();
     //Wait 5 seconds, then reset
@@ -115,11 +123,15 @@ function timer() {
     return;
   }
 
-  //update the time on the display
-  setClockValue(count);
+  //update the time on the display (only when the shown value changes)
+  let new_count = Math.ceil(remaining_ms / 1000);
+  if (new_count != count) {
+    count = new_count;
+    setClockValue(count);
+  }
 
-  //play sound effect, if any
-  if (count == 30) {
+  //play sound effect, if any, when the clock passes the 30 second mark
+  if (prev_ms > 30000 && remaining_ms <= 30000) {
     play30SecondWarning();
   }
 }
@@ -134,18 +146,23 @@ function timer() {
 function start() {
   console.log("Starting timer");
   //play the "start" sound effect, if applicable
-  if (count === RESET_VALUE) {
+  if (remaining_ms === RESET_VALUE * 1000) {
     playStartSound();
   }
   if (!isRunning) {
     isRunning = true;
-    counter = setInterval(timer, 1000);
+    end_time = performance.now() + remaining_ms;
+    counter = setInterval(timer, TICK_MS);
     startButtonText.innerHTML = "Pause";
   }
 }
 
 function pause() {
   console.log("Pausing timer");
+  if (isRunning) {
+    //remember exactly how much time is left, so resuming doesn't gain or lose any
+    remaining_ms = Math.max(0, end_time - performance.now());
+  }
   clearInterval(counter);
   startButtonText.innerHTML = "Start";
   isRunning = false;
@@ -156,6 +173,7 @@ function reset() {
   pause();
   console.log("Resetting timer");
   count = RESET_VALUE;
+  remaining_ms = RESET_VALUE * 1000;
   setClockValue(count);
 }
 
