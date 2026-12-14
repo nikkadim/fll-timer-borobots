@@ -53,3 +53,11 @@ the alt text and link next to it in `index.html`. If the file is removed, the sp
 
 The clock uses Saira Semi Condensed and the interface uses Barlow Semi Condensed. Both are
 bundled in `fonts/` under the SIL Open Font License (license texts are next to them).
+
+## Sounds
+
+- `lego.mp3`: a group shouting "LEGO!", for the start of a match. It is computer speech (Piper
+  text to speech with the LibriTTS-R voices), blended from eleven voices. Replace the file with
+  a recording of your own team for the real thing.
+- `game_over.mp3`: an original retro jingle made for this timer.
+- The other sounds come from the original project.

@@ -41,7 +41,7 @@ var brick_font_digits = [
 //Pre-load sounds. The keys match the "value" of the choices in the settings panel.
 var SOUNDS = {
   charge: new Audio("sounds/charge.mp3"),
-  mario: new Audio("sounds/mario_kart.mp3"),
+  lego: new Audio("sounds/lego.mp3"),
   laser: new Audio("sounds/laser.mp3"),
   bells: new Audio("sounds/church_bell.mp3"),
   buzzer: new Audio("sounds/buzzer.mp3"),
