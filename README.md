@@ -3,7 +3,7 @@
 Web-based match timer for FIRST LEGO League, branded with the Springboro Schools and
 Springboro Robotics (borobots.org) logos.
 
-Forked from https://github.com/johnholbrook/fll-timer.com
+Forked from [the original FLL timer by John Holbrook](https://github.com/johnholbrook/fll-timer.com).
 
 ## What changed from the original
 
