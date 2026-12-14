@@ -47,6 +47,38 @@ var ding_sound = new Audio("sounds/four_ding.mp3");
 
 /**************************************************************
 /
+/           SAVED CHOICES AND SOUND HELPERS
+/             localStorage can be missing or blocked (private
+/             browsing, embedded pages), and a browser can refuse
+/             to play a sound. Neither should stop the timer.
+/
+/*************************************************************/
+var prefs_fallback = {}; // choices kept for this page load only
+
+function getPref(key) {
+  try {
+    let val = localStorage.getItem(key);
+    if (val !== null) return val;
+  } catch (e) {}
+  return key in prefs_fallback ? prefs_fallback[key] : null;
+}
+
+function setPref(key, val) {
+  prefs_fallback[key] = val;
+  try {
+    localStorage.setItem(key, val);
+  } catch (e) {}
+}
+
+function playSound(sound) {
+  try {
+    let result = sound.play();
+    if (result && result.catch) result.catch(() => {});
+  } catch (e) {}
+}
+
+/**************************************************************
+/
 /           GET HTML ELEMENTS
 /
 /*************************************************************/
@@ -217,11 +249,11 @@ function secsToClock(time) {
 /*************************************************************/
 function playStartSound() {
   if (document.querySelector("#start-charge").classList.contains("active")) {
-    charge_sound.play();
+    playSound(charge_sound);
   } else if (
     document.querySelector("#start-mario").classList.contains("active")
   ) {
-    mk_sound.play();
+    playSound(mk_sound);
   }
 }
 
@@ -231,29 +263,29 @@ function halfwaySoundSelected() {
 
 function playHalfwaySound() {
   if (document.querySelector("#halfway-bells").classList.contains("active")) {
-    church_bell_sound.play();
+    playSound(church_bell_sound);
   } else if (
     document.querySelector("#halfway-ding").classList.contains("active")
   ) {
-    ding_sound.play();
+    playSound(ding_sound);
   }
 }
 
 function play30SecondWarning() {
   if (document.querySelector("#warning-laser").classList.contains("active")) {
-    laser_sound.play();
+    playSound(laser_sound);
   } else if (
     document.querySelector("#warning-bells").classList.contains("active")
   ) {
-    church_bell_sound.play();
+    playSound(church_bell_sound);
   }
 }
 
 function playEndSound() {
   if (document.querySelector("#end-buzzer").classList.contains("active")) {
-    buzzer_sound.play();
+    playSound(buzzer_sound);
   } else if (document.querySelector("#end-ding").classList.contains("active")) {
-    ding_sound.play();
+    playSound(ding_sound);
   }
 }
 
@@ -287,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelector("#font-ubuntu").checked = false;
   document.querySelector("#font-7seg").checked = false;
   document.querySelector("#font-bricks").checked = false;
-  switch (localStorage.getItem("font_choice")) {
+  switch (getPref("font_choice")) {
     case "ubuntu-mono-bold":
       document.querySelector("#font-ubuntu").checked = true;
       break;
@@ -299,14 +331,14 @@ document.addEventListener("DOMContentLoaded", () => {
       break;
     default:
       document.querySelector("#font-default").checked = true;
-      localStorage.setItem("font_choice", "default");
+      setPref("font_choice", "default");
   }
   setFont();
 
   // read appearance choice from local storage (if any)
   document.querySelector("#appearance-light").checked = false;
   document.querySelector("#appearance-dark").checked = false;
-  let appearance_pref = localStorage.getItem("appearance");
+  let appearance_pref = getPref("appearance");
   if (appearance_pref == "light") {
     document.querySelector("#appearance-light").checked = true;
   } else if (appearance_pref == "dark") {
@@ -314,7 +346,7 @@ document.addEventListener("DOMContentLoaded", () => {
   } else {
     // if no choice in local storage, default to dark
     document.querySelector("#appearance-dark").checked = true;
-    localStorage.setItem("appearance", "dark");
+    setPref("appearance", "dark");
   }
   setAppearance();
 
@@ -339,7 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function setFont() {
-  let font_choice = localStorage.getItem("font_choice");
+  let font_choice = getPref("font_choice");
   if (font_choice == "default") {
     brick_font = false;
     document.querySelector("#timer_display").style.fontFamily = "";
@@ -355,7 +387,7 @@ function setFont() {
 }
 
 function changeFont(newFont) {
-  localStorage.setItem("font_choice", newFont);
+  setPref("font_choice", newFont);
   setFont();
 }
 
@@ -374,14 +406,14 @@ $("#options").on("hide.bs.collapse", function () {
 });
 
 function changeAppearance(newAppearance) {
-  localStorage.setItem("appearance", newAppearance);
+  setPref("appearance", newAppearance);
   setAppearance();
 }
 
 function setAppearance() {
   // let darkMode = mode == 'dark';
   // let color = mode == 'dark' ? 'dark' : 'light';
-  let darkMode = localStorage.getItem("appearance") == "dark";
+  let darkMode = getPref("appearance") == "dark";
   document.querySelector("body").classList.toggle("bg-dark", darkMode);
   document.querySelector("body").classList.toggle("text-light", darkMode);
   document.querySelectorAll(".card").forEach((card) => {

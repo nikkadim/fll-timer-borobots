@@ -8,12 +8,13 @@
 	src: url("./fonts/digital-7-mono.ttf");
 }
 
+/* full size on screens 1200px and wider, scales down to fit smaller ones */
 .display{
-	font-size: 30em;
+	font-size: min(30em, 40vw);
 }
 
 .button_title{
-	font-size: 4em;
+	font-size: min(4em, 9vw);
 }
 
 body{
@@ -36,8 +37,11 @@ body ul{
 }
 
 /* Springboro Schools / Springboro Robotics branding */
-.brand{
+:root{
 	--brand-h: clamp(56px, 12vh, 140px);
+}
+
+.brand{
 	position: absolute;
 	top: 1em;
 	display: flex;
@@ -84,4 +88,32 @@ body.bg-dark .brand-right .brand-mark{
 #options_button_symbol{
 	font-size: 1.25em;
 	line-height: 1;
+}
+
+/* on small screens the digits no longer leave empty space at the top, so make room for the logos */
+@media (max-width: 1199px){
+	.timer_wrapper{
+		padding-top: calc(var(--brand-h) * 1.25 + 1.5em);
+	}
+
+	.display{
+		line-height: 1.15;
+	}
+
+	.brand-left{
+		left: 0.75em;
+	}
+
+	.brand-right{
+		right: 5.75em;
+	}
+}
+
+/* phones: put each sound's label above its buttons instead of beside them */
+@media (max-width: 575px){
+	#options_body .row > .col{
+		flex: 0 0 100%;
+		max-width: 100%;
+		text-align: left;
+	}
 }

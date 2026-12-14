@@ -14,6 +14,8 @@ Forked from the FLL match timer by [John Holbrook](https://github.com/johnholbro
 - The Font Awesome kit script was replaced with plain text symbols, so the page has no
   outside dependencies and works without internet
 - New favicon
+- Scales down to fit tablets and phones, and keeps working when the browser blocks saved
+  settings or sound
 - Timer accuracy fix and an optional halfway sound (upstream issues 3 and 6), kept on the
   `upstream-fixes` branch without the branding so they can be offered back to the original
 
