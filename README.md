@@ -5,6 +5,14 @@ Springboro Robotics (borobots.org) logos.
 
 Forked from the original FLL timer by [John Holbrook](https://github.com/johnholbrook).
 
+## Preview
+
+![The timer in dark mode during a match, with the robot partway along the progress bar](docs/preview-dark.jpg)
+
+| Light mode with stud digits | Settings |
+| --- | --- |
+| ![Light mode with digits built from studs](docs/preview-light-studs.jpg) | ![The settings panel open in the bottom right corner](docs/preview-settings.jpg) |
+
 ## What changed from the original
 
 - Springboro Schools logo (top left), this season's FIRST LEGO League theme logo (top center) and
