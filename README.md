@@ -59,6 +59,8 @@ bundled in `fonts/` under the SIL Open Font License (license texts are next to t
 - `lego.mp3`: an excited voice calling "LE-GO!", for the start of a match. Generated with
   ElevenLabs, then trimmed and leveled. Replace the file with a recording of your own team for
   the real thing.
+- `halftime.mp3`: a voice announcing "Halftime", for the halfway point. Generated with
+  ElevenLabs, then trimmed.
 - `thirty_seconds.mp3`: a voice announcing "30 seconds", for the 30 second warning. Generated
   with ElevenLabs, then trimmed.
 - `game_over.mp3`: an original retro jingle made for this timer.

@@ -45,7 +45,7 @@ var SOUNDS = {
   laser: new Audio("sounds/laser.mp3"),
   bells: new Audio("sounds/church_bell.mp3"),
   buzzer: new Audio("sounds/buzzer.mp3"),
-  ding: new Audio("sounds/four_ding.mp3"),
+  halftime: new Audio("sounds/halftime.mp3"),
   gameover: new Audio("sounds/game_over.mp3"),
   voice: new Audio("sounds/thirty_seconds.mp3"),
 };
