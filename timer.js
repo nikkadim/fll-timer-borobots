@@ -464,14 +464,7 @@ if (!restoreChoice("appearance", getPref("appearance"))) {
 }
 setAppearance();
 
-//set program to vex if specified in the address (?program=vex)
-if (new URLSearchParams(window.location.search).get("program") == "vex") {
-  restoreChoice("program", "60");
-  RESET_VALUE = 60;
-  console.log("Loaded in VEX mode");
-} else {
-  restoreChoice("program", "150");
-}
+restoreChoice("program", "150");
 
 //show the starting time
 count = RESET_VALUE;
