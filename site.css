@@ -27,12 +27,6 @@
 }
 
 @font-face{
-	font-family: "Titan One";
-	src: url("./fonts/titan-one-400.woff2") format("woff2");
-	font-display: swap;
-}
-
-@font-face{
 	font-family: digital-7-mono;
 	src: url("./fonts/digital-7-mono.ttf");
 }
@@ -53,6 +47,8 @@
 	--digit-glow: 0 0 0.14em rgba(61, 139, 255, 0.28);
 	--robot-body: #f3f6fc;
 	--robot-line: #c3d2f0;
+	--stud: #ffd21f;
+	--plate-stud: rgba(150, 180, 235, 0.13);
 	--font-display: "Saira Semi Condensed", "Arial Narrow", system-ui, sans-serif;
 	--font-ui: "Barlow Semi Condensed", "Segoe UI", system-ui, sans-serif;
 	/* every logo is fitted into a box this tall and 1.6 times as wide; the size follows the
@@ -77,6 +73,8 @@ body.light{
 	--digit-glow: none;
 	--robot-body: #ffffff;
 	--robot-line: #0a1730;
+	--stud: #d81f2a;
+	--plate-stud: rgba(12, 40, 90, 0.1);
 	color-scheme: light;
 }
 
@@ -231,28 +229,6 @@ body.light .on-dark{
 	text-align: center;
 }
 
-/* "Chunky": fat rounded toy-block digits with a solid edge behind them, like a molded brick.
-   The digits are wider than the default ones, so the cells are wider and the size a little smaller. */
-.clock[data-font="titan-one"]{
-	font-family: "Titan One", var(--font-display);
-	font-weight: 400;
-	font-size: min(38vw, 50vh);
-	text-shadow:
-		0.012em 0.012em 0 var(--accent),
-		0.024em 0.024em 0 var(--accent),
-		0.036em 0.036em 0 var(--accent),
-		0.048em 0.048em 0 var(--accent),
-		0.06em 0.06em 0 var(--accent);
-}
-
-.clock[data-font="titan-one"] .d{
-	width: 0.68em;
-}
-
-.clock[data-font="titan-one"] .c{
-	width: 0.32em;
-}
-
 .clock[data-font="digital-7-mono"]{
 	font-family: digital-7-mono, monospace;
 	font-weight: 400;
@@ -260,6 +236,39 @@ body.light .on-dark{
 
 body[data-state="done"] .clock{
 	color: var(--stop);
+}
+
+/* "Studs" digits: bricks on a studded baseplate, seen from above (drawn by timer.js) */
+.stud-font{
+	display: block;
+	height: min(46vh, 30vw);
+	width: auto;
+	max-width: 94vw;
+}
+
+.brick{
+	fill: var(--stud);
+}
+
+.brick-stud{
+	fill: var(--stud);
+	stroke: rgba(0, 0, 0, 0.3);
+	stroke-width: 0.7;
+}
+
+.brick-shine{
+	fill: none;
+	stroke: rgba(255, 255, 255, 0.6);
+	stroke-width: 0.8;
+	stroke-linecap: round;
+}
+
+.plate-stud{
+	fill: var(--plate-stud);
+}
+
+body[data-state="done"] .stud-font{
+	--stud: var(--stop);
 }
 
 .brick-font{
@@ -636,9 +645,12 @@ body.timer > .settings{
 
 /* short windows (a phone on its side, a small embedded frame): tighten everything around the clock */
 @media (max-height: 480px){
-	.clock,
-	.clock[data-font="titan-one"]{
+	.clock{
 		font-size: min(38vw, 40vh);
+	}
+
+	.stud-font{
+		height: min(38vh, 30vw);
 	}
 
 	.progress{

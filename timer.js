@@ -11,6 +11,7 @@ var TICK_MS = 100; // longest wait between checks of the clock while running
 var isRunning = false;
 var counter = null;
 var brick_font = false;
+var stud_font = false;
 var preview_sound = null; // sound currently playing because it was picked in settings
 
 //only preload the digits we'll actually need
@@ -147,6 +148,55 @@ function textToImage(text) {
 </svg>`;
 }
 
+//"Studs" digits: each digit is a 5 x 7 pattern of building-block studs, seen from above.
+//A "1" in a row means a brick sits there. The colon is one stud wide.
+var STUD_DIGITS = {
+  0: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+  1: ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+  2: ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+  3: ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+  4: ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+  5: ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+  6: ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
+  7: ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+  8: ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+  9: ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+  ":": ["0", "0", "1", "0", "1", "0", "0"],
+};
+
+//draw the time as bricks on a studded baseplate (an SVG picture, 10 units per stud)
+function textToStuds(text) {
+  //lay the characters side by side with one empty column between them
+  let rows = ["", "", "", "", "", "", ""];
+  text.split("").forEach(function (ch, i) {
+    let pattern = STUD_DIGITS[ch];
+    for (let r = 0; r < 7; r++) {
+      rows[r] += (i > 0 ? "0" : "") + pattern[r];
+    }
+  });
+  let cols = rows[0].length;
+  let cells = "";
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < cols; c++) {
+      let kind = rows[r].charAt(c) == "1" ? "stud-on" : "stud-off";
+      cells += `<use href="#${kind}" x="${c * 10}" y="${r * 10}"></use>`;
+    }
+  }
+  return `<svg class="stud-font" viewBox="-2 -2 ${cols * 10 + 4} 74">
+      <defs>
+        <g id="stud-on">
+          <rect class="brick" x="0.3" y="0.3" width="9.4" height="9.4" rx="1.3"></rect>
+          <circle class="brick-stud" cx="5" cy="5" r="3"></circle>
+          <path class="brick-shine" d="M3 4.6a2.2 2.2 0 0 1 2.6-1.7"></path>
+        </g>
+        <g id="stud-off">
+          <circle class="plate-stud" cx="5" cy="5" r="2.4"></circle>
+        </g>
+      </defs>
+      ${cells}
+</svg>`;
+}
+
 //one fixed-width cell per character, so the clock doesn't shift as numbers change
 function textToCells(text) {
   return text
@@ -169,9 +219,13 @@ function setClockValue(val) {
   let formatted = secsToClock(val);
   //the brick digits only exist for times shaped like 2:30
   let use_bricks = brick_font && /^\d:[0-5]\d$/.test(formatted);
-  display.innerHTML = use_bricks
-    ? textToImage(formatted)
-    : textToCells(formatted);
+  if (use_bricks) {
+    display.innerHTML = textToImage(formatted);
+  } else if (stud_font) {
+    display.innerHTML = textToStuds(formatted);
+  } else {
+    display.innerHTML = textToCells(formatted);
+  }
   display.setAttribute("aria-label", formatted);
 }
 
@@ -437,6 +491,7 @@ function customTime() {
 function setFont() {
   let font_choice = getPref("font_choice");
   brick_font = font_choice == "bricks";
+  stud_font = font_choice == "studs";
   //preload images only when the brick font is selected
   if (brick_font) preloadImages();
   display.dataset.font = font_choice;

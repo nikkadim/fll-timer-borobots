@@ -43,6 +43,5 @@ the alt text and link next to it in `index.html`. If the file is removed, the sp
 
 ## Fonts
 
-The clock uses Saira Semi Condensed, the "Chunky" digits option uses Titan One, and the interface
-uses Barlow Semi Condensed. All three are bundled in `fonts/` under the SIL Open Font License
-(license texts are next to them).
+The clock uses Saira Semi Condensed and the interface uses Barlow Semi Condensed. Both are
+bundled in `fonts/` under the SIL Open Font License (license texts are next to them).
