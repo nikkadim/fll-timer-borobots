@@ -130,8 +130,15 @@ function timer() {
     setClockValue(count);
   }
 
-  //play sound effect, if any, when the clock passes the 30 second mark
-  if (prev_ms > 30000 && remaining_ms <= 30000) {
+  //play sound effects, if any, when the clock passes each mark
+  let halfway_ms = RESET_VALUE * 500;
+  let passed_halfway = prev_ms > halfway_ms && remaining_ms <= halfway_ms;
+  let passed_30_secs = prev_ms > 30000 && remaining_ms <= 30000;
+  if (passed_halfway && halfwaySoundSelected()) {
+    //if halfway and 30 seconds fall on the same moment (e.g. a 60 second
+    //timer), only the halfway sound plays
+    playHalfwaySound();
+  } else if (passed_30_secs) {
     play30SecondWarning();
   }
 }
@@ -215,6 +222,20 @@ function playStartSound() {
     document.querySelector("#start-mario").classList.contains("active")
   ) {
     mk_sound.play();
+  }
+}
+
+function halfwaySoundSelected() {
+  return !document.querySelector("#halfway-none").classList.contains("active");
+}
+
+function playHalfwaySound() {
+  if (document.querySelector("#halfway-bells").classList.contains("active")) {
+    church_bell_sound.play();
+  } else if (
+    document.querySelector("#halfway-ding").classList.contains("active")
+  ) {
+    ding_sound.play();
   }
 }
 
