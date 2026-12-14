@@ -33,7 +33,22 @@
 
 		<main class="stage">
 			<div class="clock" id="timer_display" role="timer" aria-live="off"></div>
-			<div class="progress" aria-hidden="true"><i id="progress_fill"></i></div>
+			<!-- The bar fills as the match runs, and a little robot drives along it. -->
+			<div class="progress" id="progress" aria-hidden="true">
+				<svg class="robot" viewBox="0 0 66 39.4">
+					<!-- front attachment arm -->
+					<path class="robot-arm" d="M48 20h11v-7h4v12H48z"/>
+					<!-- top block with studs and a sensor "eye" -->
+					<path class="robot-top" d="M17 4h5v3h4V4h5v3h4V4h5v3h2v9H15V7h2z"/>
+					<circle class="robot-eye" cx="37" cy="11.5" r="2.4"/>
+					<!-- chassis -->
+					<rect class="robot-body" x="6" y="15" width="44" height="13" rx="3"/>
+					<!-- wheels -->
+					<g class="wheel"><circle class="tire" cx="17" cy="30" r="8.5"/><circle class="hub" cx="17" cy="30" r="3.4"/><path class="spoke" d="M17 22.5v4.2M17 33.3v4.2M9.5 30h4.2M20.3 30h4.2"/></g>
+					<g class="wheel"><circle class="tire" cx="41" cy="30" r="8.5"/><circle class="hub" cx="41" cy="30" r="3.4"/><path class="spoke" d="M41 22.5v4.2M41 33.3v4.2M33.5 30h4.2M44.3 30h4.2"/></g>
+				</svg>
+				<div class="track"><i></i></div>
+			</div>
 		</main>
 
 		<div class="controls">

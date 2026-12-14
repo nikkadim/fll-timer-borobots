@@ -51,6 +51,8 @@
 	--go-ink: #04210f;
 	--stop: #ff6b6e;
 	--digit-glow: 0 0 0.14em rgba(61, 139, 255, 0.28);
+	--robot-body: #f3f6fc;
+	--robot-line: #c3d2f0;
 	--font-display: "Saira Semi Condensed", "Arial Narrow", system-ui, sans-serif;
 	--font-ui: "Barlow Semi Condensed", "Segoe UI", system-ui, sans-serif;
 	/* every logo is fitted into a box this tall and 1.6 times as wide; the size follows the
@@ -73,6 +75,8 @@ body.light{
 	--go-ink: #ffffff;
 	--stop: #cf3338;
 	--digit-glow: none;
+	--robot-body: #ffffff;
+	--robot-line: #0a1730;
 	color-scheme: light;
 }
 
@@ -265,21 +269,101 @@ body[data-state="done"] .clock{
 	max-width: 92vw;
 }
 
+/* the bar fills from left to right as the match runs (--p goes from 0 to 1, set by timer.js),
+   and the robot drives along the top of it */
 .progress{
+	--p: 0;
+	--robot-w: clamp(44px, 11vh, 120px);
+	position: relative;
 	width: min(72vw, 64rem);
+	/* room above the bar for the robot (it is about 0.6 times as tall as it is wide) */
+	margin-top: calc(var(--robot-w) * 0.6);
+}
+
+.track{
 	height: max(4px, 0.8vh);
 	border-radius: 99px;
 	background: var(--line);
 	overflow: hidden;
 }
 
-.progress i{
+.track i{
 	display: block;
 	height: 100%;
 	border-radius: inherit;
 	background: linear-gradient(90deg, var(--accent), var(--accent-2));
 	transform-origin: left center;
+	transform: scaleX(var(--p));
 	transition: transform 0.12s linear;
+}
+
+.robot{
+	position: absolute;
+	bottom: 100%;
+	left: calc(var(--p) * (100% - var(--robot-w)));
+	width: var(--robot-w);
+	height: auto;
+	overflow: visible;
+	transition: left 0.12s linear;
+}
+
+.robot-body,
+.robot-top,
+.robot-arm,
+.tire,
+.hub{
+	stroke: var(--robot-line);
+	stroke-width: 1.6;
+	stroke-linejoin: round;
+}
+
+.robot-body{
+	fill: var(--robot-body);
+}
+
+.robot-top{
+	fill: var(--accent);
+}
+
+.robot-arm{
+	fill: var(--muted);
+}
+
+.robot-eye{
+	fill: var(--go);
+	stroke: var(--robot-line);
+	stroke-width: 1.2;
+}
+
+.tire{
+	fill: #0b1220;
+}
+
+.hub{
+	fill: var(--robot-body);
+}
+
+.spoke{
+	fill: none;
+	stroke: var(--robot-body);
+	stroke-width: 1.6;
+	stroke-linecap: round;
+}
+
+/* the wheels turn while the clock is running */
+.wheel{
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
+body[data-state="running"] .wheel{
+	animation: wheel-spin 0.9s linear infinite;
+}
+
+@keyframes wheel-spin{
+	to{
+		transform: rotate(360deg);
+	}
 }
 
 /* ---- buttons ---- */
@@ -554,7 +638,15 @@ body.timer > .settings{
 @media (max-height: 480px){
 	.clock,
 	.clock[data-font="titan-one"]{
-		font-size: min(38vw, 46vh);
+		font-size: min(38vw, 40vh);
+	}
+
+	.progress{
+		--robot-w: 36px;
+	}
+
+	.brick-font{
+		height: min(42vh, 62vw);
 	}
 
 	.stage{

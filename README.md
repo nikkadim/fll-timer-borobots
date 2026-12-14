@@ -14,7 +14,7 @@ Springboro Robotics (borobots.org) logos.
   works without internet
 - Settings live behind a small button in the bottom right corner. Picking a sound there plays
   it, and sound choices are remembered
-- A bar under the clock shows how much of the match is left
+- A bar under the clock fills as the match runs, with a little robot driving along it
 - New favicon
 - Scales down to fit tablets and phones, and keeps working when the browser blocks saved
   settings or sound

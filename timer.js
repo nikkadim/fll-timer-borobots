@@ -120,7 +120,7 @@ function previewSound(sound) {
 /*************************************************************/
 var display = document.getElementById("timer_display");
 var startButtonText = document.querySelector("#start_pause");
-var progressFill = document.getElementById("progress_fill");
+var progressBar = document.getElementById("progress");
 var settingsButton = document.getElementById("settings_button");
 var settingsPanel = document.getElementById("settings_panel");
 var customTimeInput = document.getElementById("custom-time-value");
@@ -175,12 +175,12 @@ function setClockValue(val) {
   display.setAttribute("aria-label", formatted);
 }
 
-//the bar under the clock shows how much of the match is left
+//the bar under the clock fills up as the match runs, and the robot drives along with it
+//(0 = match not started, 1 = time is up)
 function updateProgress() {
   let total_ms = RESET_VALUE * 1000;
-  let fraction = total_ms > 0 ? remaining_ms / total_ms : 0;
-  progressFill.style.transform =
-    "scaleX(" + Math.max(0, Math.min(1, fraction)) + ")";
+  let done = total_ms > 0 ? 1 - remaining_ms / total_ms : 0;
+  progressBar.style.setProperty("--p", Math.max(0, Math.min(1, done)));
 }
 
 //"idle", "running", "paused" or "done": the page styles itself from this
