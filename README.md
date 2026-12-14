@@ -56,8 +56,8 @@ bundled in `fonts/` under the SIL Open Font License (license texts are next to t
 
 ## Sounds
 
-- `lego.mp3`: a group shouting "LEGO!", for the start of a match. It is computer speech (Piper
-  text to speech with the LibriTTS-R voices), blended from eleven voices. Replace the file with
-  a recording of your own team for the real thing.
+- `lego.mp3`: a small group calling "LEGO!", for the start of a match. It is computer speech
+  (Piper text to speech with the LibriTTS voices): one clear lead voice with three quieter
+  voices behind it. Replace the file with a recording of your own team for the real thing.
 - `game_over.mp3`: an original retro jingle made for this timer.
 - The other sounds come from the original project.
