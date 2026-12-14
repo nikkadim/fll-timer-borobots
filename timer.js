@@ -7,7 +7,7 @@ var RESET_VALUE = 150;
 var count = RESET_VALUE; // whole seconds currently shown on the display
 var remaining_ms = RESET_VALUE * 1000; // exact time left on the clock
 var end_time = null; // performance.now() value at which the clock reaches zero
-var TICK_MS = 100; // how often to check the clock while running
+var TICK_MS = 100; // longest wait between checks of the clock while running
 var isRunning = false;
 var counter = null;
 var brick_font = false;
@@ -191,13 +191,28 @@ function setState(state) {
 /**************************************************************
 /
 /           MAIN TIMER FUNCTION
-/             Called several times per second by setInterval()
-/             when the timer is running. The time left is always
-/             worked out from the clock (performance.now()), not
-/             by counting calls, so late or skipped calls don't
-/             make the timer run long.
+/             Called several times per second when the timer is
+/             running. The time left is always worked out from
+/             the clock (performance.now()), not by counting
+/             calls, so late or skipped calls don't make the
+/             timer run long.
 /
 /*************************************************************/
+//Plan the next check of the clock. It is aimed at the next moment something has
+//to happen (the shown second changes, the halfway or 30 second sound, time is up),
+//so those happen on time instead of up to one tick late.
+function scheduleTick() {
+  let next_second = remaining_ms - (Math.ceil(remaining_ms / 1000) - 1) * 1000;
+  let wait = Math.min(TICK_MS, next_second);
+  [RESET_VALUE * 500, 30000].forEach(function (mark) {
+    if (remaining_ms > mark) wait = Math.min(wait, remaining_ms - mark);
+  });
+  counter = setTimeout(function () {
+    timer();
+    if (isRunning) scheduleTick();
+  }, Math.max(0, wait));
+}
+
 function timer() {
   let prev_ms = remaining_ms;
   remaining_ms = Math.max(0, end_time - performance.now());
@@ -242,7 +257,24 @@ function timer() {
 /            timer.
 /
 /*************************************************************/
-function start() {
+//The moment a click, tap or key press reached the browser, on the same clock as
+//performance.now(). The page may get to handle the press a little later (it can be
+//busy for a moment), so the timer uses this instead of "now".
+function pressTime(event) {
+  let now = performance.now();
+  let stamp = event && event.timeStamp;
+  //ignore a missing or implausible stamp (some older browsers use a different clock)
+  if (typeof stamp == "number" && stamp > 0 && stamp <= now && now - stamp < 5000) {
+    return stamp;
+  }
+  return now;
+}
+
+//"at" is the moment the timer should count from (see pressTime); it defaults to now
+function start(at) {
+  if (typeof at != "number") at = performance.now();
+  //time is up and the clock is about to reset itself: nothing to start
+  if (remaining_ms <= 0) return;
   console.log("Starting timer");
   //a sound being tried out in settings shouldn't play over the match
   stopSound(preview_sound);
@@ -253,20 +285,23 @@ function start() {
   }
   if (!isRunning) {
     isRunning = true;
-    end_time = performance.now() + remaining_ms;
-    counter = setInterval(timer, TICK_MS);
+    end_time = at + remaining_ms;
     startButtonText.innerHTML = "Pause";
     setState("running");
+    //the press may already be a moment old, so look at the clock right away
+    timer();
+    if (isRunning) scheduleTick();
   }
 }
 
-function pause() {
+function pause(at) {
+  if (typeof at != "number") at = performance.now();
   console.log("Pausing timer");
   if (isRunning) {
     //remember exactly how much time is left, so resuming doesn't gain or lose any
-    remaining_ms = Math.max(0, end_time - performance.now());
+    remaining_ms = Math.max(0, Math.min(remaining_ms, end_time - at));
   }
-  clearInterval(counter);
+  clearTimeout(counter);
   startButtonText.innerHTML = "Start";
   isRunning = false;
   setState(remaining_ms === RESET_VALUE * 1000 ? "idle" : "paused");
@@ -282,11 +317,11 @@ function reset() {
   setState("idle");
 }
 
-function toggle() {
+function toggle(at) {
   if (isRunning) {
-    pause();
+    pause(at);
   } else {
-    start();
+    start(at);
   }
 }
 
@@ -312,8 +347,25 @@ function secsToClock(time) {
 /           BUTTONS AND KEYS
 /
 /*************************************************************/
-document.getElementById("start_button").addEventListener("click", toggle);
-document.getElementById("reset_button").addEventListener("click", reset);
+//The buttons act the moment they are pressed (pointerdown), not when the mouse button
+//or finger is let go, which is when "click" happens. A "click" that comes from the
+//keyboard (Enter or Space on a focused button) has no press before it, so it is handled too.
+function onPress(button, action) {
+  button.addEventListener("pointerdown", function (event) {
+    if (event.pointerType == "mouse" && event.button != 0) return;
+    action(event);
+  });
+  button.addEventListener("click", function (event) {
+    if (event.detail === 0) action(event);
+  });
+}
+
+onPress(document.getElementById("start_button"), function (event) {
+  toggle(pressTime(event));
+});
+onPress(document.getElementById("reset_button"), function () {
+  reset();
+});
 
 document.addEventListener("keydown", function (event) {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -328,7 +380,7 @@ document.addEventListener("keydown", function (event) {
     //a focused button or link already reacts to the spacebar by itself
     if (target.closest && target.closest("button, a")) return;
     event.preventDefault();
-    if (!event.repeat) toggle();
+    if (!event.repeat) toggle(pressTime(event));
   } else if (event.key == "r" || event.key == "R") {
     if (!event.repeat) reset();
   }

@@ -3,6 +3,8 @@
 Web-based match timer for FIRST LEGO League, branded with the Springboro Schools and
 Springboro Robotics (borobots.org) logos.
 
+Forked from https://github.com/johnholbrook/fll-timer.com
+
 ## What changed from the original
 
 - Springboro Schools logo (top left), this season's FIRST LEGO League theme logo (top center) and
