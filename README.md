@@ -33,8 +33,9 @@ Forked from the original FLL timer by [John Holbrook](https://github.com/johnhol
 
 ## Running it
 
-Open `index.html` in a browser, or serve the folder with any static web server.
-To host it, push to GitHub and turn on Pages for the branch (Settings, Pages).
+Open `index.html` in a browser, or serve the folder with any static web server. There is no
+build step: every page is plain HTML, so the files can be copied as they are to any web host
+(GitHub Pages, a server running nginx or Apache, DigitalOcean App Platform, and so on).
 
 ## Changing the season logo
 
