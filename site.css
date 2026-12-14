@@ -27,8 +27,9 @@
 }
 
 @font-face{
-	font-family: ubuntu-mono-bold;
-	src: url("./fonts/UbuntuMono-B.ttf");
+	font-family: "Titan One";
+	src: url("./fonts/titan-one-400.woff2") format("woff2");
+	font-display: swap;
 }
 
 @font-face{
@@ -226,8 +227,26 @@ body.light .on-dark{
 	text-align: center;
 }
 
-.clock[data-font="ubuntu-mono-bold"]{
-	font-family: ubuntu-mono-bold, monospace;
+/* "Chunky": fat rounded toy-block digits with a solid edge behind them, like a molded brick.
+   The digits are wider than the default ones, so the cells are wider and the size a little smaller. */
+.clock[data-font="titan-one"]{
+	font-family: "Titan One", var(--font-display);
+	font-weight: 400;
+	font-size: min(38vw, 50vh);
+	text-shadow:
+		0.012em 0.012em 0 var(--accent),
+		0.024em 0.024em 0 var(--accent),
+		0.036em 0.036em 0 var(--accent),
+		0.048em 0.048em 0 var(--accent),
+		0.06em 0.06em 0 var(--accent);
+}
+
+.clock[data-font="titan-one"] .d{
+	width: 0.68em;
+}
+
+.clock[data-font="titan-one"] .c{
+	width: 0.32em;
 }
 
 .clock[data-font="digital-7-mono"]{
@@ -533,8 +552,9 @@ body.timer > .settings{
 
 /* short windows (a phone on its side, a small embedded frame): tighten everything around the clock */
 @media (max-height: 480px){
-	.clock{
-		font-size: min(44vw, 46vh);
+	.clock,
+	.clock[data-font="titan-one"]{
+		font-size: min(38vw, 46vh);
 	}
 
 	.stage{
