@@ -7,7 +7,8 @@ Forked from the FLL match timer by [John Holbrook](https://github.com/johnholbro
 
 ## What changed from the original
 
-- Springboro Schools logo (top left) and Springboro Robotics logo (top right), in `logos/`
+- Springboro Schools logo (top left), this season's FIRST LEGO League theme logo (top center) and
+  Springboro Robotics logo (top right), in `logos/`
 - All paths are relative, so the site works from a GitHub Pages project URL
   (`https://<user>.github.io/<repo>/`), from any subfolder, or opened straight from disk
 - The original `CNAME` was removed. Add your own `CNAME` file if you host this on a custom domain
@@ -23,3 +24,16 @@ Forked from the FLL match timer by [John Holbrook](https://github.com/johnholbro
 
 Open `index.html` in a browser, or serve the folder with any static web server.
 To host it, push to GitHub and turn on Pages for the branch (Settings, Pages).
+
+## Changing the season logo
+
+The center logo is `logos/season-logo.png` (currently BIOGLOW, 2026-2027, from the official
+FIRST season brand downloads, used unmodified). For a new season, replace that file and update
+the alt text and link next to it in `index.html`. If the file is removed, the space stays empty.
+
+## Logo files
+
+- `springboro-schools-logo.png`, `springboro-schools-wordmark.png`: from springboro.org
+- `borobots-logo-original.png`: the logo as published on borobots.org (not used on the page)
+- `borobots-logo-on-dark.png`, `borobots-logo-on-light.png`: the same logo redrawn larger with
+  stronger contrast, one for each page background

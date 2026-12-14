@@ -36,9 +36,10 @@ body ul{
 	max-height: 80vh;
 }
 
-/* Springboro Schools / Springboro Robotics branding */
+/* Logos across the top: Springboro Schools, season theme, Springboro Robotics */
 :root{
-	--brand-h: clamp(56px, 12vh, 140px);
+	/* logo height: follows the window height, but never so tall that three logos collide on a narrow screen */
+	--brand-h: min(clamp(56px, 12vh, 140px), 11vw, calc(25vw - 52px));
 }
 
 .brand{
@@ -59,14 +60,21 @@ body ul{
 	right: 5.5em;
 }
 
+/* this season's theme logo, centered on the page */
+.brand-season{
+	left: 50%;
+	transform: translateX(-50%);
+}
+
 .brand-mark{
 	height: var(--brand-h);
 	width: auto;
 }
 
-/* same width as the panther logo above it (logo is 800 x 448) */
+/* takes its width from the panther logo above it */
 .brand-wordmark{
-	width: calc(var(--brand-h) * 1.786);
+	width: 0;
+	min-width: 100%;
 	height: auto;
 	margin-top: 0.4em;
 }
@@ -76,9 +84,10 @@ body:not(.bg-dark) .brand-wordmark{
 	filter: brightness(0);
 }
 
-/* the Springboro Robotics logo has dark outlines, so lift it off the dark background */
-body.bg-dark .brand-right .brand-mark{
-	filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55));
+/* the Springboro Robotics logo comes in two versions, one for each page background */
+body.bg-dark .on-light,
+body:not(.bg-dark) .on-dark{
+	display: none;
 }
 
 #options{
