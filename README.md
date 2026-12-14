@@ -9,9 +9,9 @@ Forked from the original FLL timer by [John Holbrook](https://github.com/johnhol
 
 ![The timer in dark mode during a match, with the robot partway along the progress bar](docs/preview-dark.jpg)
 
-| Light mode with stud digits | Settings |
+| Light mode with stud digits | 3D block digits with the settings open |
 | --- | --- |
-| ![Light mode with digits built from studs](docs/preview-light-studs.jpg) | ![The settings panel open in the bottom right corner](docs/preview-settings.jpg) |
+| ![Light mode with digits built from studs](docs/preview-light-studs.jpg) | ![Digits built from 3D bricks, with the settings panel open in the bottom right corner](docs/preview-settings.jpg) |
 
 ## What changed from the original
 

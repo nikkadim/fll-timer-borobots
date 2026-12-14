@@ -12,6 +12,7 @@ var isRunning = false;
 var counter = null;
 var brick_font = false;
 var stud_font = false;
+var block_font = false;
 var preview_sound = null; // sound currently playing because it was picked in settings
 
 //only preload the digits we'll actually need
@@ -197,6 +198,88 @@ function textToStuds(text) {
 </svg>`;
 }
 
+//"3D Blocks" digits: a seven segment display built from toy bricks, drawn in 3D.
+//Each digit is 4 bricks wide and 7 tall. The letters are the usual segment names:
+//a = top, g = middle, d = bottom, f / b = upper left / right, e / c = lower left / right.
+var BLOCK_SEGMENTS = {
+  0: "abcdef",
+  1: "bc",
+  2: "abged",
+  3: "abgcd",
+  4: "fgbc",
+  5: "afgcd",
+  6: "afgecd",
+  7: "abc",
+  8: "abcdefg",
+  9: "abfgcd",
+};
+
+//which of the 4 x 7 brick positions a character fills (true = a brick sits there)
+function blockPattern(ch) {
+  if (ch == ":") {
+    return [[false], [false], [true], [false], [true], [false], [false]];
+  }
+  let seg = BLOCK_SEGMENTS[ch] || "";
+  let on = (name) => seg.indexOf(name) >= 0;
+  let rows = [];
+  for (let r = 0; r < 7; r++) {
+    let row = [];
+    for (let c = 0; c < 4; c++) {
+      row.push(
+        (r == 0 && on("a")) ||
+          (r == 3 && on("g")) ||
+          (r == 6 && on("d")) ||
+          (c == 0 && r <= 3 && on("f")) ||
+          (c == 3 && r <= 3 && on("b")) ||
+          (c == 0 && r >= 3 && on("e")) ||
+          (c == 3 && r >= 3 && on("c"))
+      );
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+//draw the time as standing bricks seen slightly from the right and from above
+//(an SVG picture: each brick is 10 units wide and tall, and 4.5 units deep)
+function textToBlocks(text) {
+  let size = 10;
+  let dx = 4.5; //how far the top and side faces lean to the right...
+  let dy = -3.6; //...and upward, which is what gives the bricks their depth
+  let gap = 12; //space between characters
+  let backs = ""; //top faces, side faces and studs
+  let fronts = ""; //front faces, drawn last because they are nearest to the viewer
+  let x0 = 0;
+  text.split("").forEach(function (ch) {
+    let grid = blockPattern(ch);
+    let cols = grid[0].length;
+    let has = (r, c) => r >= 0 && r < 7 && c >= 0 && c < cols && grid[r][c];
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (!grid[r][c]) continue;
+        let x = x0 + c * size;
+        let y = r * size;
+        if (!has(r - 1, c)) {
+          //nothing on top of this brick: show its top face, with a stud on it
+          backs += `<path class="b3-top" d="M${x} ${y}h${size}l${dx} ${dy}h${-size}z"></path>`;
+          let cx = x + size / 2 + dx / 2;
+          let cy = y + dy / 2;
+          backs += `<path class="b3-stud-side" d="M${cx - 2.7} ${cy - 1.7}v1.7a2.7 1 0 0 0 5.4 0v-1.7z"></path>`;
+          backs += `<ellipse class="b3-stud-top" cx="${cx}" cy="${cy - 1.7}" rx="2.7" ry="1"></ellipse>`;
+        }
+        if (!has(r, c + 1)) {
+          //nothing to the right of this brick: show its side face
+          backs += `<path class="b3-side" d="M${x + size} ${y}l${dx} ${dy}v${size}l${-dx} ${-dy}z"></path>`;
+        }
+        fronts += `<rect class="b3-front" x="${x}" y="${y}" width="${size}" height="${size}"></rect>`;
+      }
+    }
+    x0 += cols * size + gap;
+  });
+  let width = x0 - gap + dx;
+  return `<svg class="block-font" viewBox="-1.5 -7 ${width + 3} 78.5">${backs}${fronts}</svg>`;
+}
+
 //one fixed-width cell per character, so the clock doesn't shift as numbers change
 function textToCells(text) {
   return text
@@ -223,6 +306,8 @@ function setClockValue(val) {
     display.innerHTML = textToImage(formatted);
   } else if (stud_font) {
     display.innerHTML = textToStuds(formatted);
+  } else if (block_font) {
+    display.innerHTML = textToBlocks(formatted);
   } else {
     display.innerHTML = textToCells(formatted);
   }
@@ -492,6 +577,7 @@ function setFont() {
   let font_choice = getPref("font_choice");
   brick_font = font_choice == "bricks";
   stud_font = font_choice == "studs";
+  block_font = font_choice == "blocks";
   //preload images only when the brick font is selected
   if (brick_font) preloadImages();
   display.dataset.font = font_choice;

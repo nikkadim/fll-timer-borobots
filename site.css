@@ -26,11 +26,6 @@
 	font-display: swap;
 }
 
-@font-face{
-	font-family: digital-7-mono;
-	src: url("./fonts/digital-7-mono.ttf");
-}
-
 /* dark is the default; body.light switches the same names to the light values */
 :root{
 	--bg: #050b18;
@@ -49,6 +44,10 @@
 	--robot-line: #c3d2f0;
 	--stud: #ffd21f;
 	--plate-stud: rgba(150, 180, 235, 0.13);
+	--block-front: #e9edf6;
+	--block-top: #ffffff;
+	--block-side: #aab6cf;
+	--block-line: #7f8dab;
 	--font-display: "Saira Semi Condensed", "Arial Narrow", system-ui, sans-serif;
 	--font-ui: "Barlow Semi Condensed", "Segoe UI", system-ui, sans-serif;
 	/* every logo is fitted into a box this tall and 1.6 times as wide; the size follows the
@@ -75,6 +74,10 @@ body.light{
 	--robot-line: #0a1730;
 	--stud: #d81f2a;
 	--plate-stud: rgba(12, 40, 90, 0.1);
+	--block-front: #1d2740;
+	--block-top: #3b4a6e;
+	--block-side: #0b1224;
+	--block-line: #050914;
 	color-scheme: light;
 }
 
@@ -229,11 +232,6 @@ body.light .on-dark{
 	text-align: center;
 }
 
-.clock[data-font="digital-7-mono"]{
-	font-family: digital-7-mono, monospace;
-	font-weight: 400;
-}
-
 body[data-state="done"] .clock{
 	color: var(--stop);
 }
@@ -269,6 +267,46 @@ body[data-state="done"] .clock{
 
 body[data-state="done"] .stud-font{
 	--stud: var(--stop);
+}
+
+/* "3D Blocks" digits: a seven segment display built from bricks (drawn by timer.js).
+   Light bricks on the dark page and dark bricks on the light page. */
+.block-font{
+	display: block;
+	height: min(46vh, 34vw);
+	width: auto;
+	max-width: 94vw;
+}
+
+.b3-front,
+.b3-top,
+.b3-side,
+.b3-stud-side,
+.b3-stud-top{
+	stroke: var(--block-line);
+	stroke-width: 0.35;
+	stroke-linejoin: round;
+}
+
+.b3-front{
+	fill: var(--block-front);
+}
+
+.b3-top,
+.b3-stud-top{
+	fill: var(--block-top);
+}
+
+.b3-side,
+.b3-stud-side{
+	fill: var(--block-side);
+}
+
+body[data-state="done"] .block-font{
+	--block-front: var(--stop);
+	--block-top: color-mix(in srgb, var(--stop) 70%, #ffffff);
+	--block-side: color-mix(in srgb, var(--stop) 65%, #000000);
+	--block-line: color-mix(in srgb, var(--stop) 45%, #000000);
 }
 
 .brick-font{
@@ -651,6 +689,10 @@ body.timer > .settings{
 
 	.stud-font{
 		height: min(38vh, 30vw);
+	}
+
+	.block-font{
+		height: min(38vh, 34vw);
 	}
 
 	.progress{
