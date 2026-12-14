@@ -414,6 +414,16 @@ customTimeInput.addEventListener("focus", function () {
   }
 });
 
+//picking a sound remembers it and plays it, so the user hears the choice.
+//This listens for clicks (not changes) so the current choice can be heard again.
+settingsPanel.addEventListener("click", function (event) {
+  let input = event.target;
+  if (input.name && input.name.indexOf("sound-") == 0) {
+    setPref(input.name, input.value);
+    previewSound(SOUNDS[input.value] || null);
+  }
+});
+
 settingsPanel.addEventListener("change", function (event) {
   let input = event.target;
   if (input.name == "program") {
@@ -421,10 +431,6 @@ settingsPanel.addEventListener("change", function (event) {
   } else if (input.id == "custom-time-value") {
     document.getElementById("program-custom").checked = true;
     setStartTime(customTime());
-  } else if (input.name && input.name.indexOf("sound-") == 0) {
-    //remember the choice, and play it so the user hears what they picked
-    setPref(input.name, input.value);
-    previewSound(SOUNDS[input.value] || null);
   } else if (input.name == "font") {
     changeFont(input.value);
   } else if (input.name == "appearance") {
