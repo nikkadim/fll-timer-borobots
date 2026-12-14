@@ -52,8 +52,10 @@
 	--digit-glow: 0 0 0.14em rgba(61, 139, 255, 0.28);
 	--font-display: "Saira Semi Condensed", "Arial Narrow", system-ui, sans-serif;
 	--font-ui: "Barlow Semi Condensed", "Segoe UI", system-ui, sans-serif;
-	/* logo height: follows the window height, but never so tall that three logos collide on a narrow screen */
-	--brand-h: min(clamp(40px, 12vh, 140px), 16vw);
+	/* every logo is fitted into a box this tall and 1.6 times as wide; the size follows the
+	   window height, but never so large that three boxes collide on a narrow screen */
+	--logo-h: min(clamp(48px, 15vh, 170px), 17vw);
+	--logo-w: calc(var(--logo-h) * 1.6);
 	color-scheme: dark;
 }
 
@@ -126,33 +128,42 @@ body.timer > *{
 }
 
 /* ---- logos ---- */
+/* three boxes of the same size, with equal space between them and at both ends */
 .logos{
-	display: grid;
-	grid-template-columns: 1fr auto 1fr;
-	align-items: start;
-	gap: 16px;
-	padding: 16px 20px 0;
+	display: flex;
+	justify-content: space-evenly;
+	align-items: center;
+	padding: 16px 0 0;
 }
 
 .brand{
-	display: inline-flex;
-	flex-direction: column;
+	display: flex;
 	align-items: center;
+	justify-content: center;
+	width: var(--logo-w);
+	height: var(--logo-h);
 	text-decoration: none;
 }
 
-.brand-left{
-	justify-self: start;
-}
-
-.brand-right{
-	justify-self: end;
-}
-
+/* each logo grows until it touches the box, keeping its own shape */
 .brand-mark{
 	display: block;
-	height: var(--brand-h);
+	max-width: 100%;
+	max-height: 100%;
 	width: auto;
+	height: auto;
+}
+
+/* Springboro Schools: the panther with the name under it, together filling the box height */
+.brand-stack{
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.brand-stack .brand-mark{
+	height: calc(var(--logo-h) * 0.8);
+	max-height: none;
 }
 
 /* takes its width from the panther logo above it */
@@ -160,7 +171,11 @@ body.timer > *{
 	width: 0;
 	min-width: 100%;
 	height: auto;
-	margin-top: 0.4em;
+	margin-top: calc(var(--logo-h) * 0.05);
+}
+
+.brand-right .brand-mark{
+	height: 100%;
 }
 
 /* the wordmark artwork is white, so darken it in light mode */
@@ -513,13 +528,6 @@ body.timer > .settings{
 @media (max-width: 575px), (hover: none){
 	.hints{
 		display: none;
-	}
-}
-
-@media (max-width: 575px){
-	.logos{
-		gap: 10px;
-		padding: 12px 12px 0;
 	}
 }
 

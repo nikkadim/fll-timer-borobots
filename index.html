@@ -10,14 +10,17 @@
 	<body class="timer" data-state="idle">
 		<!--
 			Logos across the top: Springboro Schools (left), this season's FIRST LEGO League
-			theme (center), Springboro Robotics (right).
+			theme (center), Springboro Robotics (right). Each one is fitted into a box of the
+			same size, and the three boxes are spaced evenly across the page.
 			New season: replace logos/season-logo.png and update the alt text and link below.
 			If that file is missing, the center space is simply left empty.
 		-->
 		<header class="logos">
 			<a class="brand brand-left" href="https://www.springboro.org" target="_blank" rel="noopener">
-				<img class="brand-mark" src="logos/springboro-schools-logo.png" alt="Springboro Schools">
-				<img class="brand-wordmark" src="logos/springboro-schools-wordmark.png" alt="">
+				<span class="brand-stack">
+					<img class="brand-mark" src="logos/springboro-schools-logo.png" alt="Springboro Schools">
+					<img class="brand-wordmark" src="logos/springboro-schools-wordmark.png" alt="">
+				</span>
 			</a>
 			<a class="brand brand-season" href="https://www.firstinspires.org/programs/fll/" target="_blank" rel="noopener">
 				<img class="brand-mark" src="logos/season-logo.png" alt="BIOGLOW, the 2026-2027 FIRST LEGO League season" onerror="this.parentElement.style.visibility='hidden'">
